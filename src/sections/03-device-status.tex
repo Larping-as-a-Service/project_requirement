@@ -1,0 +1,66 @@
+% ===== สถานะของเครื่อง =====
+% diagram อยู่ที่ src/figures/device-states.tex
+
+\subsection{สถานะของเครื่อง}
+
+โทรศัพท์แต่ละเครื่องติดตามด้วย IMEI และมีสถานะได้ทีละ 1 สถานะเท่านั้น
+ทุก user story ที่พูดถึงสถานะของเครื่องต้องใช้ชื่อสถานะและเปลี่ยนสถานะตามหัวข้อนี้
+ภาพรวมดูได้จาก\textbf{รูปที่~\ref{fig:device-states}} (หน้า~\pageref{fig:device-states})
+
+\begin{figure}[tb]
+  \centering
+  \input{figures/device-states}
+  \caption{การเปลี่ยนสถานะของเครื่อง 1 เครื่อง (ตัวเลข US-xx คือ user story ที่กำหนดการเปลี่ยนสถานะนั้น)}
+  \label{fig:device-states}
+\end{figure}
+
+\paragraph{วิธีอ่าน}
+\tikz[baseline=-0.6ex]\node[startdot]{}; จุดเริ่มต้น \quad
+\tikz[baseline=-0.6ex]\node[enddot]{}; สิ้นสุด (ออกจากระบบ) \quad
+\textcolor{dgNormal}{\textbf{น้ำเงิน}} ขายได้ \quad
+\textcolor{dgGood}{\textbf{เขียว}} ขายแล้ว \quad
+\textcolor{dgWait}{\textbf{ส้ม}} อยู่ระหว่างดำเนินการ \quad
+\textcolor{dgEnd}{\textbf{เทา}} ไม่อยู่ใน stock แล้ว
+
+\needspace{8\baselineskip}
+\subsubsection*{ความหมายของแต่ละสถานะ}
+\begin{longtable}{L{2.6cm} L{8.6cm} L{1.4cm}}
+  \toprule
+  \textbf{สถานะ} & \textbf{ความหมาย} & \textbf{ขายได้} \\
+  \midrule
+  \endhead
+  พร้อมขาย        & รับเข้า stock ของสาขาแล้ว อยู่ที่ร้าน & \checkmark \\
+  ขายแล้ว         & ลูกค้าจ่ายครบ หรือจ่ายผ่านบัตรหรือไฟแนนซ์แล้ว เริ่มนับประกันจากวันที่ขาย & -- \\
+  ผ่อนอยู่        & ลูกค้ารับเครื่องไปแล้ว แต่ยังผ่อนกับร้านไม่ครบ & -- \\
+  รับ claim       & ลูกค้านำเครื่องมา claim เครื่องอยู่ที่ร้าน & -- \\
+  ส่ง supplier    & ส่งเครื่องไป claim กับ supplier แล้ว รอเครื่องเดิมหรือเครื่องทดแทนกลับมา & -- \\
+  เปลี่ยนเครื่องแล้ว & supplier เปลี่ยนเครื่องใหม่ให้ เครื่องเดิมออกจาก stock แล้ว & -- \\
+  \bottomrule
+\end{longtable}
+
+\needspace{8\baselineskip}
+\subsubsection*{การเปลี่ยนสถานะ}
+\begin{longtable}{L{2.3cm} L{5.0cm} L{2.3cm} L{2.6cm} L{1.6cm}}
+  \toprule
+  \textbf{จาก} & \textbf{เหตุการณ์} & \textbf{ไปเป็น} & \textbf{ใครทำ} & \textbf{อ้างอิง} \\
+  \midrule
+  \endhead
+  -- (ใหม่)    & รับสินค้าจาก supplier สแกน IMEI & พร้อมขาย & branch\_staff & US-07 \\
+  พร้อมขาย     & ขายและรับเงินครบ ผ่อนบัตรเครดิต หรือไฟแนนซ์อนุมัติ & ขายแล้ว & branch\_staff & US-09, US-18 \\
+  พร้อมขาย     & ขายแบบผ่อนกับร้าน & ผ่อนอยู่ & branch\_staff & US-18 \\
+  ผ่อนอยู่     & ลูกค้าจ่ายงวดสุดท้าย หรือปิดยอดก่อนกำหนด & ขายแล้ว & branch\_staff & US-19 \\
+  ขายแล้ว      & ลูกค้านำเครื่องมา claim และยังอยู่ในประกัน & รับ claim & branch\_staff & US-13 \\
+  รับ claim    & ส่งเครื่องไป supplier & ส่ง supplier & branch\_staff & US-14 \\
+  ส่ง supplier & ได้เครื่องเดิมกลับมาและส่งคืนลูกค้า & ขายแล้ว & branch\_staff & US-14 \\
+  ส่ง supplier & supplier ส่งเครื่องใหม่มาแทน & เปลี่ยนเครื่องแล้ว & branch\_staff & US-14 \\
+  -- (ใหม่)    & สแกน IMEI ของเครื่องทดแทน ผูกกับลูกค้าเดิม ประกันนับต่อจากเครื่องเดิม & ขายแล้ว & branch\_staff & US-14 \\
+  \bottomrule
+\end{longtable}
+
+\subsubsection*{กฎที่ใช้กับทุกสถานะ}
+\begin{itemize}
+  \item ขายได้เฉพาะเครื่องที่อยู่ในสถานะ \textbf{พร้อมขาย} และอยู่ในสาขาของผู้ขาย สถานะอื่นระบบต้องปฏิเสธและแจ้งสถานะปัจจุบัน (US-09)
+  \item ทุกการเปลี่ยนสถานะต้องบันทึกลง audit log พร้อมผู้ทำ เวลา และสาขา (US-17)
+  \item ห้ามแก้สถานะตรง ๆ ต้องเปลี่ยนผ่านเหตุการณ์ในตารางข้างบนเท่านั้น
+  \item เครื่องที่ \textbf{ผ่อนอยู่} เปิด claim ได้หรือไม่ และ claim เสร็จแล้วกลับไปเป็นสถานะไหน: \ph{ทีมต้องยืนยัน}
+\end{itemize}

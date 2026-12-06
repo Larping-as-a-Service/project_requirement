@@ -22,6 +22,8 @@ Template เอกสาร Requirement (Software Requirements Specification) �
 │   │   ├── 01-introduction.tex
 │   │   ├── 02-overall-description.tex
 │   │   ├── 03-functional-requirements.tex
+│   │   ├── 03-device-status.tex          # สถานะของเครื่อง (state diagram)
+│   │   ├── 03-user-stories.tex
 │   │   ├── 04-non-functional-requirements.tex
 │   │   ├── 05-architecture.tex
 │   │   ├── 06-docker.tex             # ความต้องการด้าน Docker
@@ -31,7 +33,7 @@ Template เอกสาร Requirement (Software Requirements Specification) �
 │   │   ├── 10-risks.tex
 │   │   ├── 11-timeline.tex
 │   │   └── 12-sign-off.tex
-│   └── figures/                      # รูปภาพ ใช้ \includegraphics{ชื่อไฟล์}
+│   └── figures/                      # รูปภาพ และ diagram ที่วาดด้วย TikZ (*.tex)
 └── build/                            # ไฟล์ที่คอมไพล์แล้ว (ไม่ commit)
 ```
 
@@ -43,6 +45,9 @@ Template เอกสาร Requirement (Software Requirements Specification) �
    - **ไม่ต้องการให้ขึ้นหน้าใหม่:** ใส่ `%` หน้าบรรทัด `\sectionbreak` ในไฟล์เดียวกัน
 3. กรอกช่องที่เขียนว่า `\ph{...}` ซึ่งจะแสดงเป็นตัวเอียงสีเทาใน PDF ค้นหาคำว่า `\ph{` เพื่อดูว่ายังเหลือช่องไหนที่ไม่ได้กรอก
 4. รูปภาพให้วางไว้ใน `src/figures/` แล้วอ้างถึงด้วย `\includegraphics[width=\linewidth]{ชื่อไฟล์}`
+5. diagram วาดด้วย TikZ เก็บไว้ใน `src/figures/*.tex` แล้วใส่ในเอกสารด้วย `\input{figures/ชื่อไฟล์}` ใช้สไตล์ที่เตรียมไว้ใน `preamble.tex` ให้สีตรงกันทุกรูป
+   - `state=dgNormal` (น้ำเงิน) ปกติ, `dgGood` (เขียว) ผลลัพธ์ที่ต้องการ, `dgWait` (ส้ม) รอหรือกำลังดำเนินการ, `dgBad` (แดง) ผิดพลาด, `dgEnd` (เทา) สิ้นสุด
+   - `proc` = ขั้นตอน, `decide` = จุดตัดสินใจ, `startdot` / `enddot` = จุดเริ่มและจุดสิ้นสุด
 
 ## คอมไพล์เป็น PDF
 
