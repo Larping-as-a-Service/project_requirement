@@ -1,0 +1,25 @@
+# ===== Production override =====
+# คัดลอกเป็น "docker-compose.prod.yml"
+# ใช้งาน: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+services:
+  app:
+    image: ${IMAGE_REGISTRY:-ghcr.io/your-org}/myproject:${IMAGE_TAG:-latest}
+    environment:
+      APP_ENV: production
+    deploy:
+      resources:
+        limits:
+          cpus: "1.0"
+          memory: 512M
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    restart: always
+
+  db:
+    restart: always
+
+  redis:
+    restart: always
