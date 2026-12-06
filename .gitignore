@@ -1,4 +1,7 @@
-# LaTeX build output
+# ไฟล์ที่คอมไพล์แล้ว (PDF และไฟล์ชั่วคราวของ LaTeX)
+build/
+
+# เผื่อคอมไพล์ใน src/ โดยไม่ใช้ -outdir
 *.aux
 *.log
 *.out
@@ -7,6 +10,3 @@
 *.fdb_latexmk
 *.xdv
 *.synctex.gz
-
-# PDF ที่คอมไพล์จาก Docker
-docs/build/

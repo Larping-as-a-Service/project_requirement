@@ -1,0 +1,79 @@
+# คอมไพล์ src/requirements.tex เป็น PDF ด้วย Docker
+# - ทุก push / pull request: แนบ PDF ไว้ใน Artifacts ของ workflow run
+# - push tag ขึ้นต้นด้วย v (เช่น v1.0.0): สร้าง GitHub Release พร้อมไฟล์ PDF
+name: Build PDF
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths:
+      - "src/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - ".github/workflows/build-pdf.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "Dockerfile"
+      - ".dockerignore"
+      - ".github/workflows/build-pdf.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-pdf-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      # ใช้ cache ของ GitHub Actions เก็บ layer TeX Live (~1 GB) ไว้ ครั้งต่อไปจะเร็วขึ้นมาก
+      - name: Compile PDF
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          outputs: type=local,dest=build
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Name PDF
+        id: name
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" == "tag" ]]; then
+            version="${GITHUB_REF_NAME}"
+          else
+            version="$(date -u +%Y%m%d)-${GITHUB_SHA::7}"
+          fi
+          file="requirements-${version}.pdf"
+          cp build/requirements.pdf "build/${file}"
+          echo "file=${file}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: requirements-pdf
+          path: build/${{ steps.name.outputs.file }}
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: requirements-pdf
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: requirements-*.pdf
+          generate_release_notes: true

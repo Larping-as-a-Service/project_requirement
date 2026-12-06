@@ -1,18 +1,22 @@
 # Project Requirement Template
 
-Template เอกสาร Requirement (Software Requirements Specification) แบบ LaTeX ภาษาไทย
+[![Build PDF](https://github.com/Larping-as-a-Service/project_requirement/actions/workflows/build-pdf.yml/badge.svg)](https://github.com/Larping-as-a-Service/project_requirement/actions/workflows/build-pdf.yml)
+
+Template เอกสาร Requirement (Software Requirements Specification) แบบ LaTeX ภาษาไทย คอมไพล์ด้วย Docker และ build PDF อัตโนมัติด้วย GitHub Actions
 
 ## โครงสร้าง
 
 ```
 .
-├── Makefile                                  # make = คอมไพล์เป็น PDF ด้วย Docker
-├── docs/
-│   ├── requirements.tex                      # ไฟล์หลัก: รวมทุกหัวข้อด้วย \input
+├── .github/workflows/build-pdf.yml   # GitHub Actions: build PDF อัตโนมัติ
+├── Dockerfile                        # image LaTeX (XeLaTeX + ฟอนต์ไทย) และขั้นตอนคอมไพล์
+├── Makefile                          # make = คอมไพล์เป็น PDF ด้วย Docker
+├── src/                              # source ของเอกสาร
+│   ├── requirements.tex              # ไฟล์หลัก: รวมทุกหัวข้อด้วย \input
 │   ├── config/
-│   │   ├── project-info.tex                  # ชื่อโปรเจกต์ เวอร์ชัน ผู้จัดทำ (แก้ไฟล์นี้ก่อน)
-│   │   └── preamble.tex                      # แพ็กเกจ ฟอนต์ไทย มาโคร
-│   ├── sections/                             # 1 ไฟล์ = 1 หัวข้อ = ขึ้นหน้าใหม่
+│   │   ├── project-info.tex          # ชื่อโปรเจกต์ เวอร์ชัน ผู้จัดทำ (แก้ไฟล์นี้ก่อน)
+│   │   └── preamble.tex              # แพ็กเกจ ฟอนต์ไทย มาโคร
+│   ├── sections/                     # 1 ไฟล์ = 1 หัวข้อ = ขึ้นหน้าใหม่
 │   │   ├── 00-titlepage.tex
 │   │   ├── 00-revision-history.tex
 │   │   ├── 01-introduction.tex
@@ -20,57 +24,86 @@ Template เอกสาร Requirement (Software Requirements Specification) �
 │   │   ├── 03-functional-requirements.tex
 │   │   ├── 04-non-functional-requirements.tex
 │   │   ├── 05-architecture.tex
-│   │   ├── 06-docker.tex                     # ความต้องการด้าน Docker
+│   │   ├── 06-docker.tex             # ความต้องการด้าน Docker
 │   │   ├── 07-deployment.tex
 │   │   ├── 08-monitoring.tex
 │   │   ├── 09-testing.tex
 │   │   ├── 10-risks.tex
 │   │   ├── 11-timeline.tex
 │   │   └── 12-sign-off.tex
-│   └── Dockerfile                            # คอมไพล์ requirements.tex เป็น PDF ด้วย Docker
+│   └── figures/                      # รูปภาพ ใช้ \includegraphics{ชื่อไฟล์}
+└── build/                            # ไฟล์ที่คอมไพล์แล้ว (ไม่ commit)
 ```
 
-## เขียนเอกสาร Requirement
+## เขียนเอกสาร
 
-1. แก้ข้อมูลโปรเจกต์ใน `docs/config/project-info.tex` (`\ProjectName`, `\DocVersion`, `\DocAuthor` ฯลฯ)
-2. เขียนเนื้อหาแต่ละหัวข้อในไฟล์ของมันใน `docs/sections/` โดยแต่ละหัวข้อจะขึ้นหน้าใหม่ ถ้าจะเพิ่ม ลบ หรือสลับหัวข้อ ให้แก้บรรทัด `\input{...}` ใน `docs/requirements.tex` และถ้าไม่ต้องการให้ขึ้นหน้าใหม่ ให้ปิดบรรทัด `\sectionbreak` ในไฟล์เดียวกัน
+1. แก้ข้อมูลโปรเจกต์ใน `src/config/project-info.tex` (`\ProjectName`, `\DocVersion`, `\DocAuthor` ฯลฯ)
+2. เขียนเนื้อหาแต่ละหัวข้อในไฟล์ของมันใน `src/sections/` โดยแต่ละหัวข้อจะขึ้นหน้าใหม่
+   - **เพิ่ม ลบ หรือสลับหัวข้อ:** แก้บรรทัด `\input{...}` ใน `src/requirements.tex`
+   - **ไม่ต้องการให้ขึ้นหน้าใหม่:** ใส่ `%` หน้าบรรทัด `\sectionbreak` ในไฟล์เดียวกัน
 3. กรอกช่องที่เขียนว่า `\ph{...}` ซึ่งจะแสดงเป็นตัวเอียงสีเทาใน PDF ค้นหาคำว่า `\ph{` เพื่อดูว่ายังเหลือช่องไหนที่ไม่ได้กรอก
-4. คอมไพล์ด้วย **Docker** (แนะนำ ไม่ต้องติดตั้ง LaTeX หรือฟอนต์ไทยบนเครื่อง)
+4. รูปภาพให้วางไว้ใน `src/figures/` แล้วอ้างถึงด้วย `\includegraphics[width=\linewidth]{ชื่อไฟล์}`
 
-   รันที่ **root ของ repo**
+## คอมไพล์เป็น PDF
 
-   ```bash
-   make
-   ```
+### ด้วย Docker (แนะนำ)
 
-   จะได้ไฟล์ `docs/build/requirements.pdf` ครั้งแรกจะช้าเพราะต้องดาวน์โหลด TeX Live (ประมาณ 1 GB) ครั้งต่อไป Docker จะใช้ cache ส่วน `make` จะคอมไพล์ใหม่เฉพาะเมื่อไฟล์ `.tex` มีการแก้ไข ถ้าเอกสารมี error คำสั่งจะล้มเหลวและแสดง error ของ LaTeX ให้ดู
+ไม่ต้องติดตั้ง LaTeX หรือฟอนต์ไทยบนเครื่อง ใช้แค่ Docker รันคำสั่งนี้ที่ root ของ repo
 
-   | คำสั่ง | ทำอะไร |
-   |---|---|
-   | `make` หรือ `make pdf` | คอมไพล์เป็น PDF |
-   | `make watch` | คอมไพล์ใหม่อัตโนมัติทุกครั้งที่บันทึกไฟล์ (Ctrl+C เพื่อหยุด) |
-   | `make shell` | เข้า shell ใน container ที่มี LaTeX |
-   | `make image` | สร้าง image LaTeX (`srs-latex`) ไว้ใช้กับ `watch` และ `shell` |
-   | `make clean` | ลบ `docs/build` |
-   | `make distclean` | ลบ `docs/build` และ image LaTeX |
-   | `make help` | แสดงคำสั่งทั้งหมด |
+```bash
+make
+```
 
-   ถ้าไม่มี `make` (เช่นบน Windows ที่ไม่ได้ใช้ WSL) ใช้คำสั่ง Docker ตรง ๆ แทนได้
+จะได้ไฟล์ `build/requirements.pdf` ครั้งแรกจะช้าเพราะต้องดาวน์โหลด TeX Live (ประมาณ 1 GB) ครั้งต่อไป Docker จะใช้ cache และ `make` จะคอมไพล์ใหม่เฉพาะเมื่อไฟล์ใน `src/` มีการแก้ไข ถ้าเอกสารมี error คำสั่งจะล้มเหลวและแสดง error ของ LaTeX ให้ดู
 
-   ```bash
-   docker build -o docs/build docs
-   ```
+| คำสั่ง | ทำอะไร |
+|---|---|
+| `make` หรือ `make pdf` | คอมไพล์เป็น PDF |
+| `make watch` | คอมไพล์ใหม่อัตโนมัติทุกครั้งที่บันทึกไฟล์ (Ctrl+C เพื่อหยุด) |
+| `make shell` | เข้า shell ใน container ที่มี LaTeX |
+| `make image` | สร้าง image LaTeX (`srs-latex`) ไว้ใช้กับ `watch` และ `shell` |
+| `make clean` | ลบ `build/` |
+| `make distclean` | ลบ `build/` และ image LaTeX |
+| `make help` | แสดงคำสั่งทั้งหมด |
 
-   หรือคอมไพล์บนเครื่องด้วย **XeLaTeX** (จำเป็นสำหรับภาษาไทย)
+ถ้าไม่มี `make` (เช่นบน Windows ที่ไม่ได้ใช้ WSL) ใช้คำสั่ง Docker ตรง ๆ แทนได้
 
-   ```bash
-   cd docs && latexmk -xelatex requirements.tex
-   ```
+```bash
+docker build -o build .
+```
 
-   ถ้ายังไม่มี LaTeX บน Debian/Ubuntu ติดตั้งได้ด้วยคำสั่งนี้
+### ด้วย GitHub Actions (อัตโนมัติ)
 
-   ```bash
-   sudo apt-get install texlive-xetex texlive-latex-extra texlive-fonts-recommended fonts-thai-tlwg latexmk
-   ```
+Workflow `Build PDF` จะทำงานเองเมื่อมีการแก้ไฟล์ใน `src/`, `Dockerfile` หรือตัว workflow
 
-   ฟอนต์เริ่มต้นคือ Laksaman (จาก `fonts-thai-tlwg`) ถ้าต้องการใช้ TH Sarabun New ให้แก้บรรทัด `\setmainfont` ส่วนบน Overleaf ให้ตั้ง Compiler เป็น XeLaTeX และถ้าหาฟอนต์ไม่เจอ ให้อัปโหลดไฟล์ฟอนต์ขึ้นไปในโปรเจกต์
+| เหตุการณ์ | ผลลัพธ์ |
+|---|---|
+| push เข้า `main` หรือเปิด / อัปเดต Pull Request | ได้ PDF ใน **Artifacts** ของ workflow run (แท็บ Actions → เลือก run → `requirements-pdf`) |
+| push tag ขึ้นต้นด้วย `v` เช่น `v1.0.0` | สร้าง **GitHub Release** พร้อมแนบไฟล์ `requirements-v1.0.0.pdf` |
+| กด **Run workflow** ในแท็บ Actions | build ใหม่ได้ทุกเมื่อ |
+
+ออกเวอร์ชันเอกสารด้วยคำสั่งนี้
+
+```bash
+git tag v1.0.0
+```
+
+```bash
+git push origin v1.0.0
+```
+
+### ด้วย LaTeX บนเครื่อง
+
+ต้องใช้ **XeLaTeX** (จำเป็นสำหรับภาษาไทย)
+
+```bash
+cd src && latexmk -xelatex -outdir=../build requirements.tex
+```
+
+ถ้ายังไม่มี LaTeX บน Debian/Ubuntu ติดตั้งได้ด้วยคำสั่งนี้
+
+```bash
+sudo apt-get install texlive-xetex texlive-latex-extra texlive-fonts-recommended fonts-thai-tlwg latexmk
+```
+
+ฟอนต์เริ่มต้นคือ Laksaman (จาก `fonts-thai-tlwg`) ถ้าต้องการใช้ TH Sarabun New ให้แก้บรรทัด `\setmainfont` ใน `src/config/preamble.tex` ส่วนบน Overleaf ให้อัปโหลดโฟลเดอร์ `src/` ตั้ง Compiler เป็น XeLaTeX และถ้าหาฟอนต์ไม่เจอ ให้อัปโหลดไฟล์ฟอนต์ขึ้นไปด้วย

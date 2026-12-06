@@ -1,0 +1,9 @@
+# ส่งเข้า docker build เฉพาะ source ของเอกสาร
+*
+!src/
+src/build/
+src/**/*.aux
+src/**/*.log
+src/**/*.fls
+src/**/*.fdb_latexmk
+src/**/*.xdv
