@@ -1,0 +1,27 @@
+\section{ความต้องการเชิงฟังก์ชัน (Functional Requirements)}
+
+รหัส \code{FR-xxx} ใช้อ้างอิงใน ticket และ test case
+ลำดับความสำคัญแบบ MoSCoW: \textbf{M}ust / \textbf{S}hould / \textbf{C}ould / \textbf{W}on't
+
+\begin{longtable}{L{1.4cm} L{4.6cm} L{1.6cm} L{1.6cm} L{5cm}}
+  \toprule
+  \textbf{รหัส} & \textbf{ความต้องการ} & \textbf{บทบาท} & \textbf{ความสำคัญ} & \textbf{เกณฑ์การยอมรับ} \\
+  \midrule
+  \endhead
+  FR-001 & \ph{ผู้ใช้สามารถสมัครสมาชิกด้วยอีเมล} & User & Must & \ph{ได้รับอีเมลยืนยันภายใน 1 นาที} \\
+  FR-002 & \ph{...} & \ph{...} & Should & \ph{...} \\
+  \bottomrule
+\end{longtable}
+
+\subsection{User Stories (ถ้ามี)}
+\begin{lstlisting}
+ในฐานะ   <บทบาท>
+ฉันต้องการ <สิ่งที่ต้องการทำ>
+เพื่อ     <ประโยชน์ที่ได้รับ>
+
+เกณฑ์การยอมรับ:
+  Given <สถานะเริ่มต้น>
+  When  <การกระทำ>
+  Then  <ผลลัพธ์ที่คาดหวัง>
+\end{lstlisting}
+
