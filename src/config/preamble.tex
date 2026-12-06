@@ -55,3 +55,29 @@
 
 % หัวข้อสารบัญเป็นภาษาไทย
 \renewcommand{\contentsname}{สารบัญ}
+
+% ---------- กล่อง User Story ----------
+% \begin{userstory}{US-01}{ชื่อเรื่อง}{บทบาท}{Must}
+%   \asa{...} \iwant{...} \sothat{...}
+%   \begin{acceptance}
+%     \item \given{...} \when{...} \then{...}
+%   \end{acceptance}
+% \end{userstory}
+\usepackage[most]{tcolorbox}
+\newtcolorbox{userstory}[4]{
+  breakable, enhanced,
+  colback=white, colframe=blue!50!black, colbacktitle=blue!8,
+  coltitle=black, fonttitle=\bfseries,
+  boxrule=0.6pt, arc=2pt, left=6pt, right=6pt, top=4pt, bottom=4pt,
+  before skip=8pt, after skip=8pt,
+  title={#1\quad #2\hfill\normalfont\small บทบาท: #3\enspace|\enspace #4}
+}
+\newcommand{\asa}[1]{\noindent\textbf{ในฐานะ}\enspace #1\par}
+\newcommand{\iwant}[1]{\noindent\textbf{ฉันต้องการ}\enspace #1\par}
+\newcommand{\sothat}[1]{\noindent\textbf{เพื่อ}\enspace #1\par}
+\newenvironment{acceptance}
+  {\par\smallskip\noindent\textbf{เกณฑ์การยอมรับ}\begin{enumerate}[leftmargin=*, label=AC\arabic*., itemsep=1pt, topsep=2pt]}
+  {\end{enumerate}}
+\newcommand{\given}[1]{\textbf{Given} #1\ }
+\newcommand{\when}[1]{\textbf{When} #1\ }
+\newcommand{\then}[1]{\textbf{Then} #1}
