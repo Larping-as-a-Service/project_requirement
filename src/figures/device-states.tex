@@ -1,0 +1,31 @@
+% State diagram: สถานะของเครื่อง 1 เครื่อง (ติดตามด้วย IMEI)
+% \usref{...} = รหัส user story ที่กำหนดการเปลี่ยนสถานะนั้น (ตัวเล็กสีเทา)
+\begin{tikzpicture}[dg, state/.append style={text width=2.9cm}]
+  \newcommand{\usref}[1]{{\scriptsize\color{gray!70!black}#1}}
+  % ----- สถานะ -----
+  \node[startdot]                     (in)    at (0, 0)       {};
+  \node[state]                        (ready) at (0, -1.7)    {\textbf{พร้อมขาย}\\[-1pt]\scriptsize อยู่ใน stock ของสาขา};
+  \node[state=dgWait]                 (inst)  at (-4.6, -3.9) {\textbf{ผ่อนอยู่}\\[-1pt]\scriptsize ลูกค้ายังผ่อนกับร้านไม่ครบ};
+  \node[state=dgGood]                 (sold)  at (0, -6.1)    {\textbf{ขายแล้ว}\\[-1pt]\scriptsize อยู่กับลูกค้า นับประกัน};
+  \node[state=dgWait]                 (claim) at (6.2, -6.1)  {\textbf{รับ claim}\\[-1pt]\scriptsize เครื่องอยู่ที่ร้าน};
+  \node[state=dgWait]                 (supp)  at (6.2, -8.8)  {\textbf{ส่ง supplier}\\[-1pt]\scriptsize รอผลจาก supplier};
+  \node[state=dgEnd]                  (swap)  at (6.2, -11.5) {\textbf{เปลี่ยนเครื่องแล้ว}\\[-1pt]\scriptsize เครื่องเดิมออกจาก stock};
+  \node[enddot]                       (out)   at (8.9, -11.5) {};
+  \node[startdot, fill=dgEnd]         (in2)   at (-0.8, -11.5) {};
+
+  % ----- การเปลี่ยนสถานะ -----
+  \draw[->] (in) -- node[edgelab, right=2pt]{รับสินค้าจาก supplier \usref{US-07}} (ready);
+  \draw[->] (ready) -- node[edgelab, right=3pt, align=left]
+            {ขายและรับเงินครบ\\หรือผ่อนบัตร / ไฟแนนซ์\\\usref{US-09, US-18}} (sold);
+  \draw[->] (ready.west) -| node[edgelab, pos=0.3, above=2pt]{ผ่อนกับร้าน \usref{US-18}} (inst.north);
+  \draw[->] (inst.south) |- node[edgelab, pos=0.7, below=2pt]{จ่ายครบทุกงวด \usref{US-19}} (sold.west);
+  \draw[->] (sold) -- node[edgelab, above=2pt]{เปิด claim}
+                      node[edgelab, below=2pt]{\usref{US-13}} (claim);
+  \draw[->] (claim) -- node[edgelab, right=3pt, align=left]{ส่งเครื่องไป\\\usref{US-14}} (supp);
+  \draw[->] (supp.west) -- node[edgelab, above=2pt, align=center]{ได้เครื่องเดิมคืน\\ส่งคืนลูกค้า \usref{US-14}}
+            (0.8, -8.8) -- ([xshift=8mm]sold.south);
+  \draw[->] (supp) -- node[edgelab, right=3pt, align=left]{supplier ส่ง\\เครื่องใหม่แทน \usref{US-14}} (swap);
+  \draw[->] (swap) -- (out);
+  \draw[->, dashed] (in2) -- node[edgelab, left=3pt, align=right, pos=0.45]
+            {เครื่องทดแทน\\เข้าระบบ\\\usref{US-14}} ([xshift=-8mm]sold.south);
+\end{tikzpicture}

@@ -106,3 +106,38 @@
     When & #2 \\
     Then & #3 \\
   \end{tabularx}}
+
+% ---------- Diagram (TikZ) ----------
+% ซอร์สของ diagram อยู่ใน src/figures/*.tex แล้วใช้ \input{figures/ชื่อไฟล์}
+\usepackage{needspace}
+\usepackage{float}                 % [H] = วางรูปตรงตำแหน่งที่เขียน
+\usepackage[font=small, labelfont=bf, skip=6pt, justification=raggedright, singlelinecheck=true]{caption}
+\renewcommand{\figurename}{รูปที่}
+\renewcommand{\tablename}{ตารางที่}
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric, fit, backgrounds, calc}
+% สีตามความหมาย ใช้เหมือนกันทุก diagram
+\colorlet{dgNormal}{blue!50!black}    % ขั้นตอน / สถานะปกติ
+\colorlet{dgGood}{green!45!black}     % ผลลัพธ์ที่ต้องการ
+\colorlet{dgWait}{orange!80!black}    % รอ / อยู่ระหว่างดำเนินการ
+\colorlet{dgBad}{red!60!black}        % ผิดพลาด / ปฏิเสธ
+\colorlet{dgEnd}{gray!60!black}       % สิ้นสุด ออกจากระบบ
+\tikzset{
+  dg/.style={font=\small, >={Stealth[length=2.2mm]}, line width=0.6pt},
+  % กล่องสถานะ: \node[state=dgGood] {...};
+  state/.style={rectangle, rounded corners=7pt, draw=#1, fill=#1!8, line width=0.9pt,
+                align=center, text width=2.5cm, minimum height=11mm},
+  state/.default=dgNormal,
+  % ขั้นตอนใน flowchart
+  proc/.style={rectangle, rounded corners=3pt, draw=#1, fill=#1!8,
+               align=center, text width=3.3cm, minimum height=9mm},
+  proc/.default=dgNormal,
+  decide/.style={diamond, aspect=2.2, draw=dgWait, fill=dgWait!8,
+                 align=center, inner sep=1pt, text width=2.2cm},
+  startdot/.style={circle, fill=black, minimum size=3.5mm, inner sep=0pt},
+  enddot/.style={circle, draw=black, line width=0.8pt, fill=white, minimum size=4.5mm, inner sep=0pt,
+                 path picture={\fill[black] (path picture bounding box.center) circle (1.3mm);}},
+  edgelab/.style={font=\footnotesize, fill=white, inner sep=1.5pt, align=center},
+  ref/.style={font=\scriptsize\color{gray!70!black}},
+  lane/.style={draw=gray!50, fill=gray!4, rounded corners, inner sep=5mm},
+}

@@ -153,6 +153,8 @@
 % ------------------------------------------------------------
 \subsubsection{ระบบรับสินค้าจาก supplier}
 
+ขั้นตอนทั้งหมดของการรับสินค้าดูได้จาก\textbf{รูปที่~\ref{fig:receive-flow}} (หน้า~\pageref{fig:receive-flow})
+
 \begin{userstory}{US-07}{รับสินค้าเข้า stock ด้วยการสแกน IMEI}{branch\_staff}{Must}
   \story{branch\_staff}
          {บันทึกการรับสินค้าจาก supplier โดยสแกน IMEI ของเครื่องทีละเครื่อง}
@@ -181,6 +183,13 @@
         {stock ของสินค้านั้นเพิ่มตามจำนวน}
   \end{acceptance}
 \end{userstory}
+
+\begin{figure}[tbp]
+  \centering
+  \resizebox{\linewidth}{!}{\input{figures/receive-flow}}
+  \caption{ขั้นตอนรับสินค้าจาก supplier (US-07) และการตรวจของ manager (US-08)}
+  \label{fig:receive-flow}
+\end{figure}
 
 \begin{userstory}{US-08}{ตรวจสอบและยืนยันใบรับสินค้ากับใบกำกับภาษีซื้อ}{manager}{Should}
   \story{manager}
