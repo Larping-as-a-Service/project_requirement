@@ -1,0 +1,32 @@
+% Architecture diagram: Frontend -> Backend (modular monolith) -> Database
+% ย่อมาจาก bing-v2.drawio (ส่วน Tech Stack & System Overview)
+\begin{tikzpicture}[dg, node distance=16mm,
+  tier/.style={rectangle, rounded corners=7pt, draw=#1, fill=#1!8, line width=0.9pt,
+               align=center, text width=3.3cm, minimum height=22mm},
+  tier/.default=dgNormal,
+  ctx/.style={rectangle, rounded corners=3pt, draw=dgNormal, fill=white, font=\scriptsize,
+              align=center, minimum width=2.1cm, minimum height=6.5mm}]
+  \node[tier] (fe) {\textbf{Frontend}\\[2pt]\footnotesize TypeScript\\Tailwind CSS};
+  \node[tier=dgGood, right=24mm of fe, text width=5.6cm, minimum height=38mm] (be)
+       {\textbf{Backend API}\\[-1pt]\footnotesize Bun $\cdot$ Elysia (REST)\\[-1pt]
+        \scriptsize Modular monolith\\[-1pt]
+        \scriptsize แยกโมดูลตาม Bounded Context\\[-1pt]
+        \scriptsize แต่ละโมดูลใช้ Clean Architecture};
+  \node[tier=dgWait, right=24mm of be] (db) {\textbf{Database}\\[2pt]\footnotesize PostgreSQL};
+
+  \draw[->] (fe) -- node[edgelab]{HTTP / JSON} (be);
+  \draw[->] (be) -- node[edgelab]{SQL} (db);
+
+  % Bounded Context ที่เป็นโมดูลของ backend
+  \node[ctx, below=9mm of be, xshift=-12mm] (c1) {Inventory};
+  \node[ctx, right=2mm of c1] (c2) {Sales \& Payment};
+  \node[ctx, below=2mm of c1] (c3) {Loan / Installment};
+  \node[ctx, right=2mm of c3] (c4) {Warranty / Claim};
+  \node[ctx, below=2mm of c3] (c5) {Party (shared)};
+  \node[ctx, right=2mm of c5] (c6) {IAM};
+  \node[ctx, below=2mm of c5, xshift=11.3mm] (c7) {Organization};
+  \node[ref, above=1mm of c1.north west, anchor=south west] {โมดูล (Bounded Context)};
+  \begin{scope}[on background layer]
+    \node[lane, fit=(c1)(c2)(c3)(c4)(c5)(c6)(c7), inner sep=3mm] {};
+  \end{scope}
+\end{tikzpicture}
