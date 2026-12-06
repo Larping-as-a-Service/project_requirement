@@ -1,0 +1,250 @@
+% ===== User Stories =====
+% ร่างจากขอบเขตในข้อ 1.2 และบทบาทในข้อ 2.2
+% ค่าที่เขียนด้วย \ph{...} (สีเทา) เป็นค่าตั้งต้นที่ทีมควรทบทวนและยืนยันอีกครั้ง
+
+\subsection{User Stories}
+
+รหัส \code{US-xx} ใช้อ้างอิงใน ticket และ test case
+แต่ละเรื่องเขียนในรูปแบบ \textit{ในฐานะ \ldots\ ฉันต้องการ \ldots\ เพื่อ \ldots}
+และมีเกณฑ์การยอมรับแบบ Given / When / Then
+ค่าที่เป็น\ph{สีเทา}คือค่าตั้งต้นที่ยังต้องยืนยันกับทีม
+
+\subsubsection*{สรุป User Stories}
+\begin{longtable}{L{1.4cm} L{6.4cm} L{3.2cm} L{2.2cm}}
+  \toprule
+  \textbf{รหัส} & \textbf{เรื่อง} & \textbf{บทบาท} & \textbf{ความสำคัญ} \\
+  \midrule
+  \endhead
+  \multicolumn{4}{l}{\textit{ระบบ Authentication}} \\
+  US-01 & เข้าสู่ระบบตามสิทธิ์ของบทบาท & ทุกบทบาท & Must \\
+  US-02 & ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน & ทุกบทบาท & Should \\
+  \multicolumn{4}{l}{\textit{ระบบจัดการสาขา}} \\
+  US-03 & เพิ่ม แก้ไข และปิดสาขา & Owner & Must \\
+  US-04 & ดูภาพรวม stock และยอดขายทุกสาขา & Owner & Should \\
+  \multicolumn{4}{l}{\textit{ระบบจัดการพนักงาน}} \\
+  US-05 & สร้างบัญชี manager และกำหนดสาขา & Owner & Must \\
+  US-06 & จัดการบัญชีพนักงานในสาขาของตัวเอง & manager & Must \\
+  \multicolumn{4}{l}{\textit{ระบบรับสินค้าจาก supplier}} \\
+  US-07 & รับสินค้าเข้า stock ด้วยการสแกน IMEI & branch\_staff & Must \\
+  US-08 & ตรวจสอบและยืนยันใบรับสินค้า & manager & Should \\
+  \multicolumn{4}{l}{\textit{ระบบขายสินค้า}} \\
+  US-09 & ขายสินค้าด้วยการสแกน IMEI & branch\_staff & Must \\
+  US-10 & อนุมัติส่วนลดที่เกินวงเงิน & manager & Should \\
+  \multicolumn{4}{l}{\textit{ระบบรับชำระเงิน}} \\
+  US-11 & รับชำระเงินหลายช่องทางในบิลเดียว & branch\_staff & Must \\
+  US-12 & ปิดยอดเงินประจำวันของสาขา & manager & Should \\
+  \multicolumn{4}{l}{\textit{ระบบ claim สินค้าจากลูกค้า}} \\
+  US-13 & รับเรื่อง claim และตรวจสอบประกัน & branch\_staff & Must \\
+  US-14 & ส่ง claim ไป supplier และรับสินค้ากลับ & branch\_staff & Should \\
+  \multicolumn{4}{l}{\textit{ระบบจัดการภาษี}} \\
+  US-15 & ออกใบกำกับภาษีให้ลูกค้า & branch\_staff & Must \\
+  US-16 & รายงานภาษีซื้อและภาษีขายประจำเดือน & Owner & Must \\
+  US-17 & ดู audit log ว่าใครทำอะไรเมื่อไหร่ & Owner & Must \\
+  \bottomrule
+\end{longtable}
+
+% ------------------------------------------------------------
+\subsubsection{ระบบ Authentication}
+
+\begin{userstory}{US-01}{เข้าสู่ระบบตามสิทธิ์ของบทบาท}{ทุกบทบาท}{Must}
+  \asa{ผู้ใช้งานระบบ (Owner, manager, branch\_staff)}
+  \iwant{เข้าสู่ระบบด้วย username และ password}
+  \sothat{เห็นและใช้งานได้เฉพาะเมนูที่บทบาทของตัวเองมีสิทธิ์}
+  \begin{acceptance}
+    \item \given{บัญชีที่ยังใช้งานได้} \when{กรอก username และ password ถูกต้อง} \then{เข้าสู่หน้าหลักของบทบาทนั้น}
+    \item \given{กรอก password ผิดติดกัน \ph{5} ครั้ง} \when{พยายามเข้าสู่ระบบอีก} \then{บัญชีถูกล็อก \ph{15} นาที และบันทึกลง audit log}
+    \item \given{ผู้ใช้เป็น branch\_staff} \when{เปิดเมนูหรือ API ของ Owner หรือ manager} \then{ระบบปฏิเสธการเข้าถึง}
+    \item \given{บัญชีถูกปิดใช้งาน} \when{พยายามเข้าสู่ระบบ} \then{เข้าไม่ได้ และแสดงข้อความว่าบัญชีถูกปิด}
+  \end{acceptance}
+\end{userstory}
+
+\begin{userstory}{US-02}{ออกจากระบบอัตโนมัติเมื่อไม่ได้ใช้งาน}{ทุกบทบาท}{Should}
+  \asa{ผู้ใช้งานระบบที่ใช้เครื่องร่วมกันหน้าร้าน}
+  \iwant{ให้ระบบออกจากระบบเองเมื่อไม่ได้ใช้งานนาน}
+  \sothat{คนอื่นใช้บัญชีของฉันทำรายการแทนไม่ได้}
+  \begin{acceptance}
+    \item \given{ผู้ใช้เข้าสู่ระบบอยู่} \when{ไม่มีการใช้งาน \ph{30} นาที} \then{ระบบออกจากระบบและกลับไปหน้า login}
+    \item \given{มีรายการขายที่ยังไม่ชำระเงินค้างอยู่} \when{ระบบออกจากระบบอัตโนมัติ} \then{รายการนั้นยังอยู่ในสถานะร่าง ไม่หายไป}
+  \end{acceptance}
+\end{userstory}
+
+% ------------------------------------------------------------
+\subsubsection{ระบบจัดการสาขา}
+
+\begin{userstory}{US-03}{เพิ่ม แก้ไข และปิดสาขา}{Owner}{Must}
+  \asa{Owner}
+  \iwant{เพิ่ม แก้ไขข้อมูล และปิดสาขาได้}
+  \sothat{ข้อมูลสาขาในระบบตรงกับร้านที่เปิดอยู่จริง}
+  \begin{acceptance}
+    \item \given{กรอกชื่อสาขา ที่อยู่ และเลขประจำตัวผู้เสียภาษีของสาขา} \when{บันทึก} \then{ระบบสร้างสาขาพร้อมรหัสสาขาที่ไม่ซ้ำกัน}
+    \item \given{สาขาที่ถูกปิดแล้ว} \when{พนักงานพยายามขายหรือรับสินค้าในสาขานั้น} \then{ระบบไม่อนุญาต แต่ประวัติเดิมทั้งหมดยังดูได้}
+    \item \given{สาขาที่ยังมีสินค้าใน stock} \when{Owner สั่งปิดสาขา} \then{ระบบเตือนให้โอนหรือตัด stock ก่อน}
+  \end{acceptance}
+\end{userstory}
+
+\begin{userstory}{US-04}{ดูภาพรวม stock และยอดขายทุกสาขา}{Owner}{Should}
+  \asa{Owner}
+  \iwant{ดู stock คงเหลือและยอดขายของทุกสาขาในหน้าเดียว}
+  \sothat{ตัดสินใจสั่งของหรือย้ายสินค้าระหว่างสาขาได้เร็ว}
+  \begin{acceptance}
+    \item \given{มีหลายสาขา} \when{เปิดหน้า dashboard} \then{เห็นจำนวนสินค้าคงเหลือและยอดขายวันนี้แยกตามสาขา}
+    \item \given{เลือกช่วงวันที่และสาขา} \when{กดดูรายงาน} \then{เห็นยอดขาย ต้นทุน และกำไรขั้นต้นของช่วงนั้น}
+  \end{acceptance}
+\end{userstory}
+
+% ------------------------------------------------------------
+\subsubsection{ระบบจัดการพนักงาน}
+
+\begin{userstory}{US-05}{สร้างบัญชี manager และกำหนดสาขา}{Owner}{Must}
+  \asa{Owner}
+  \iwant{สร้างบัญชี manager และกำหนดว่าดูแลสาขาไหน}
+  \sothat{แต่ละสาขามีคนรับผิดชอบที่ชัดเจน}
+  \begin{acceptance}
+    \item \given{มีสาขาอยู่แล้ว} \when{Owner สร้างบัญชี manager และเลือกสาขา} \then{manager เข้าสู่ระบบแล้วเห็นเฉพาะข้อมูลของสาขานั้น}
+    \item \given{manager ลาออก} \when{Owner ปิดบัญชี} \then{manager เข้าสู่ระบบไม่ได้ แต่รายการที่เคยทำยังแสดงชื่อเดิมใน audit log}
+  \end{acceptance}
+\end{userstory}
+
+\begin{userstory}{US-06}{จัดการบัญชีพนักงานในสาขาของตัวเอง}{manager}{Must}
+  \asa{manager}
+  \iwant{สร้าง แก้ไข และปิดบัญชี branch\_staff ในสาขาของฉัน}
+  \sothat{จัดการพนักงานเข้าออกได้เองโดยไม่ต้องรอ Owner}
+  \begin{acceptance}
+    \item \given{manager ของสาขา A} \when{สร้างบัญชี branch\_staff} \then{บัญชีนั้นผูกกับสาขา A โดยอัตโนมัติ}
+    \item \given{manager ของสาขา A} \when{พยายามแก้ไขพนักงานของสาขา B} \then{ระบบปฏิเสธ}
+    \item \given{manager} \when{พยายามสร้างบัญชีที่มีบทบาท manager หรือ Owner} \then{ระบบปฏิเสธ}
+  \end{acceptance}
+\end{userstory}
+
+% ------------------------------------------------------------
+\subsubsection{ระบบรับสินค้าจาก supplier}
+
+\begin{userstory}{US-07}{รับสินค้าเข้า stock ด้วยการสแกน IMEI}{branch\_staff}{Must}
+  \asa{branch\_staff}
+  \iwant{บันทึกการรับสินค้าจาก supplier โดยสแกน IMEI ของเครื่องทีละเครื่อง}
+  \sothat{stock ในระบบตรงกับของจริงทุกเครื่อง และย้อนดูได้ว่าแต่ละเครื่องมาจากไหน}
+  \begin{acceptance}
+    \item \given{เลือก supplier และกรอกเลขที่ใบกำกับภาษีซื้อ} \when{สแกน IMEI และระบุรุ่นกับราคาทุน} \then{เครื่องนั้นเข้า stock ของสาขาในสถานะ ``พร้อมขาย''}
+    \item \given{IMEI ที่มีอยู่ในระบบแล้ว} \when{สแกนซ้ำ} \then{ระบบปฏิเสธและแจ้งว่า IMEI ซ้ำ}
+    \item \given{สินค้าที่ไม่มี IMEI (เช่น อุปกรณ์เสริม)} \when{รับเข้าด้วยบาร์โค้ดและจำนวน} \then{stock ของสินค้านั้นเพิ่มตามจำนวน}
+  \end{acceptance}
+\end{userstory}
+
+\begin{userstory}{US-08}{ตรวจสอบและยืนยันใบรับสินค้า}{manager}{Should}
+  \asa{manager}
+  \iwant{ตรวจสอบใบรับสินค้าที่พนักงานบันทึกเทียบกับใบกำกับภาษีของ supplier ก่อนยืนยัน}
+  \sothat{ต้นทุนและภาษีซื้อในระบบถูกต้องก่อนนำไปลงบัญชี}
+  \begin{acceptance}
+    \item \given{ใบรับสินค้าสถานะ ``รอตรวจ''} \when{manager กดยืนยัน} \then{ยอดเข้าบัญชีเจ้าหนี้ supplier และภาษีซื้อของเดือนนั้น}
+    \item \given{จำนวนหรือยอดเงินไม่ตรงกับใบกำกับภาษี} \when{manager กดตีกลับ} \then{ใบรับสินค้ากลับไปให้พนักงานแก้ไข พร้อมเหตุผล}
+  \end{acceptance}
+\end{userstory}
+
+% ------------------------------------------------------------
+\subsubsection{ระบบขายสินค้า}
+
+\begin{userstory}{US-09}{ขายสินค้าด้วยการสแกน IMEI}{branch\_staff}{Must}
+  \asa{branch\_staff}
+  \iwant{สแกน IMEI หรือบาร์โค้ดเพื่อเพิ่มสินค้าลงบิลขาย}
+  \sothat{ขายได้เร็วและไม่ขายเครื่องผิด}
+  \begin{acceptance}
+    \item \given{เครื่องสถานะ ``พร้อมขาย'' ในสาขาของฉัน} \when{สแกน IMEI} \then{สินค้าเข้าบิลพร้อมราคาขาย}
+    \item \given{เครื่องที่ขายไปแล้ว อยู่ระหว่าง claim หรืออยู่สาขาอื่น} \when{สแกน IMEI} \then{ระบบปฏิเสธและแจ้งสถานะของเครื่อง}
+    \item \given{ชำระเงินครบแล้ว} \when{ปิดบิล} \then{เครื่องเปลี่ยนเป็นสถานะ ``ขายแล้ว'' และเริ่มนับระยะประกันจากวันที่ขาย}
+    \item \given{ให้ส่วนลดไม่เกิน \ph{5\%}} \when{ปิดบิล} \then{ทำรายการได้เลย แต่ถ้าเกินต้องให้ manager อนุมัติ (US-10)}
+  \end{acceptance}
+\end{userstory}
+
+\begin{userstory}{US-10}{อนุมัติส่วนลดที่เกินวงเงิน}{manager}{Should}
+  \asa{manager}
+  \iwant{อนุมัติหรือปฏิเสธส่วนลดที่พนักงานขอเกินวงเงิน}
+  \sothat{ควบคุมกำไรและป้องกันการให้ส่วนลดเกินจริง}
+  \begin{acceptance}
+    \item \given{พนักงานขอส่วนลดเกินวงเงิน} \when{manager ใส่รหัสของตัวเองเพื่ออนุมัติ} \then{บิลทำต่อได้ และบันทึกว่าใครอนุมัติ}
+    \item \given{manager ปฏิเสธ} \when{พนักงานกลับไปที่บิล} \then{ส่วนลดถูกปรับกลับมาไม่เกินวงเงิน}
+  \end{acceptance}
+\end{userstory}
+
+% ------------------------------------------------------------
+\subsubsection{ระบบรับชำระเงิน}
+
+\begin{userstory}{US-11}{รับชำระเงินหลายช่องทางในบิลเดียว}{branch\_staff}{Must}
+  \asa{branch\_staff}
+  \iwant{รับชำระด้วยเงินสด โอนเงิน QR PromptPay หรือบัตร และแบ่งจ่ายหลายช่องทางในบิลเดียวได้}
+  \sothat{รองรับลูกค้าที่จ่ายหลายแบบ และยอดเงินแต่ละช่องทางตรงกับความจริง}
+  \begin{acceptance}
+    \item \given{ยอดบิล 20{,}000 บาท} \when{รับเงินสด 5{,}000 และโอน 15{,}000} \then{ปิดบิลได้ และบันทึกยอดแยกตามช่องทาง}
+    \item \given{ยอดที่รับยังไม่ครบ} \when{กดปิดบิล} \then{ระบบไม่อนุญาตและแสดงยอดที่ขาด}
+    \item \given{รับเงินสดเกินยอดบิล} \when{ปิดบิล} \then{ระบบคำนวณเงินทอนให้}
+  \end{acceptance}
+\end{userstory}
+
+\begin{userstory}{US-12}{ปิดยอดเงินประจำวันของสาขา}{manager}{Should}
+  \asa{manager}
+  \iwant{ปิดยอดเงินสิ้นวันโดยเทียบเงินที่นับได้จริงกับยอดในระบบ}
+  \sothat{รู้ทันทีถ้าเงินขาดหรือเกิน และ audit ย้อนหลังได้}
+  \begin{acceptance}
+    \item \given{สิ้นวันทำการ} \when{manager กรอกยอดเงินสดที่นับได้} \then{ระบบแสดงยอดที่ควรมีแยกตามช่องทาง และส่วนต่าง}
+    \item \given{มีส่วนต่าง} \when{ปิดยอด} \then{ต้องกรอกเหตุผล และส่วนต่างถูกบันทึกในรายงาน}
+    \item \given{ปิดยอดของวันนั้นแล้ว} \when{มีคนพยายามแก้บิลของวันนั้น} \then{ระบบไม่อนุญาต ต้องทำเป็นรายการปรับปรุงแทน}
+  \end{acceptance}
+\end{userstory}
+
+% ------------------------------------------------------------
+\subsubsection{ระบบ claim สินค้าจากลูกค้า}
+
+\begin{userstory}{US-13}{รับเรื่อง claim และตรวจสอบประกัน}{branch\_staff}{Must}
+  \asa{branch\_staff}
+  \iwant{ค้นหาเครื่องด้วย IMEI แล้วเปิดเรื่อง claim ได้ทันที}
+  \sothat{รู้ว่าเครื่องยังอยู่ในประกันหรือไม่ และติดตามสถานะ claim ได้}
+  \begin{acceptance}
+    \item \given{เครื่องที่ขายจากร้านและยังอยู่ในระยะประกัน \ph{12 เดือน}} \when{เปิดเรื่อง claim พร้อมระบุอาการ} \then{ระบบสร้างใบ claim สถานะ ``รับเรื่อง'' และพิมพ์ใบรับเครื่องให้ลูกค้า}
+    \item \given{เครื่องหมดประกันหรือไม่ได้ซื้อจากร้าน} \when{พยายามเปิดเรื่อง claim} \then{ระบบแจ้งเหตุผลและไม่สร้างใบ claim}
+    \item \given{ใบ claim ที่เปิดอยู่} \when{ค้นหาด้วยเลขใบ claim หรือเบอร์โทรลูกค้า} \then{เห็นสถานะล่าสุดและประวัติทั้งหมด}
+  \end{acceptance}
+\end{userstory}
+
+\begin{userstory}{US-14}{ส่ง claim ไป supplier และรับสินค้ากลับ}{branch\_staff}{Should}
+  \asa{branch\_staff}
+  \iwant{บันทึกการส่งเครื่อง claim ไป supplier และการรับเครื่องคืนหรือเครื่องทดแทน}
+  \sothat{stock และสถานะ claim ถูกต้องตลอดทาง}
+  \begin{acceptance}
+    \item \given{ใบ claim สถานะ ``รับเรื่อง''} \when{ส่งเครื่องไป supplier} \then{สถานะเปลี่ยนเป็น ``ส่ง supplier'' พร้อมวันที่และเลขพัสดุ}
+    \item \given{supplier ส่งเครื่องทดแทนมา} \when{สแกน IMEI ของเครื่องใหม่} \then{เครื่องใหม่ผูกกับลูกค้าแทนเครื่องเดิม และระยะประกันนับต่อจากเครื่องเดิม}
+    \item \given{ส่งเครื่องคืนลูกค้าแล้ว} \when{ปิดใบ claim} \then{สถานะเป็น ``ปิดแล้ว'' และแก้ไขไม่ได้อีก}
+  \end{acceptance}
+\end{userstory}
+
+% ------------------------------------------------------------
+\subsubsection{ระบบจัดการภาษี}
+
+\begin{userstory}{US-15}{ออกใบกำกับภาษีให้ลูกค้า}{branch\_staff}{Must}
+  \asa{branch\_staff}
+  \iwant{ออกใบเสร็จรับเงินหรือใบกำกับภาษีเต็มรูปให้ลูกค้าจากบิลขาย}
+  \sothat{ลูกค้านำไปใช้ทางภาษีได้ และภาษีขายของร้านถูกต้อง}
+  \begin{acceptance}
+    \item \given{บิลที่ปิดแล้ว} \when{ลูกค้าขอใบกำกับภาษีเต็มรูปและให้ชื่อ ที่อยู่ เลขประจำตัวผู้เสียภาษี} \then{ระบบออกใบกำกับภาษีที่มีเลขที่เรียงต่อกันของสาขา และแยก VAT \ph{7\%}}
+    \item \given{ใบกำกับภาษีที่ออกไปแล้ว} \when{ต้องการแก้ไข} \then{ต้องยกเลิกและออกใบใหม่ โดยใบเดิมยังเก็บไว้พร้อมเหตุผลที่ยกเลิก}
+  \end{acceptance}
+\end{userstory}
+
+\begin{userstory}{US-16}{รายงานภาษีซื้อและภาษีขายประจำเดือน}{Owner}{Must}
+  \asa{Owner}
+  \iwant{ดึงรายงานภาษีซื้อและภาษีขายประจำเดือน แยกตามสาขาและรวมทุกสาขา}
+  \sothat{ยื่นแบบ ภ.พ.30 ได้ถูกต้องและตรงเวลา}
+  \begin{acceptance}
+    \item \given{เลือกเดือนและสาขา} \when{กดสร้างรายงาน} \then{เห็นรายการใบกำกับภาษีขาย ภาษีซื้อ และ VAT ที่ต้องชำระหรือขอคืน}
+    \item \given{รายงานที่สร้างแล้ว} \when{กด export} \then{ได้ไฟล์ \ph{Excel และ PDF} ตามรูปแบบรายงานภาษี}
+  \end{acceptance}
+\end{userstory}
+
+\begin{userstory}{US-17}{ดู audit log ว่าใครทำอะไรเมื่อไหร่}{Owner}{Must}
+  \asa{Owner}
+  \iwant{ดูประวัติว่าใครสร้าง แก้ไข หรือยกเลิกรายการอะไร เมื่อไหร่}
+  \sothat{ตรวจสอบย้อนหลังได้ (audit) และลดความผิดพลาดของมนุษย์}
+  \begin{acceptance}
+    \item \given{มีการสร้าง แก้ไข หรือยกเลิก stock บิลขาย การชำระเงิน claim หรือใบกำกับภาษี} \when{รายการนั้นถูกบันทึก} \then{audit log เก็บผู้ทำ เวลา สาขา ค่าก่อนและหลังแก้}
+    \item \given{audit log} \when{ผู้ใช้บทบาทใดก็ตามพยายามแก้ไขหรือลบ} \then{ระบบไม่อนุญาต}
+    \item \given{กรองตามช่วงวันที่ สาขา ผู้ใช้ หรือประเภทรายการ} \when{ค้นหา} \then{เห็นรายการที่ตรงเงื่อนไข}
+  \end{acceptance}
+\end{userstory}
