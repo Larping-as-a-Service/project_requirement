@@ -43,15 +43,23 @@ Template เอกสาร Requirement (LaTeX) ของโปรเจกต�
 3. กรอกช่องที่เขียนว่า `\ph{...}` ซึ่งจะแสดงเป็นตัวเอียงสีเทาใน PDF ค้นหาคำว่า `\ph{` เพื่อดูว่ายังเหลือช่องไหนที่ไม่ได้กรอก
 4. คอมไพล์ด้วย **Docker** (แนะนำ ไม่ต้องติดตั้ง LaTeX หรือฟอนต์ไทยบนเครื่อง)
 
+   รันคำสั่งนี้ที่ **root ของ repo** (ไม่ใช่ในโฟลเดอร์ `docs`) ใช้ได้ทั้ง Linux, macOS และ Windows
+
    ```bash
-   docker build -t srs-latex docs
+   docker build -o docs/build docs
+   ```
+
+   จะได้ไฟล์ `docs/build/requirements.pdf` ถ้าเอกสารมี error คำสั่ง build จะล้มเหลวและแสดง error ของ LaTeX ให้ดู ครั้งแรกจะช้าเพราะต้องดาวน์โหลด TeX Live (ประมาณ 1 GB) แต่ครั้งต่อไป Docker จะใช้ cache ทำให้เร็วขึ้น
+
+   ถ้าแก้เอกสารบ่อย ๆ จะสร้าง image ไว้ใช้ซ้ำแล้ว mount โฟลเดอร์เข้าไปแทนก็ได้ (Linux / macOS)
+
+   ```bash
+   docker build --target tex -t srs-latex docs
    ```
 
    ```bash
    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/docs:/work" srs-latex
    ```
-
-   จะได้ไฟล์ `docs/build/requirements.pdf` ส่วน image (Ubuntu 24.04 + TeX Live + ฟอนต์ไทย) มีขนาดประมาณ 1 GB สร้างครั้งเดียวแล้วใช้ซ้ำได้
 
    หรือคอมไพล์บนเครื่องด้วย **XeLaTeX** (จำเป็นสำหรับภาษาไทย)
 
