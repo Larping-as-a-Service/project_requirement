@@ -1,21 +1,21 @@
 \section{สถาปัตยกรรมและข้อมูล (Architecture \& Data)}
 
 \subsection{แผนภาพสถาปัตยกรรม}
-\begin{lstlisting}
-[Browser] --HTTPS--> [Reverse Proxy] --> [App/API] --> [Database]
-                                             \-------> [Cache]
-\end{lstlisting}
-\ph{แทนที่ด้วยแผนภาพจริง เช่น \textbackslash includegraphics\{architecture.png\}}
+\begin{figure}[H]
+  \centering
+  \input{figures/architecture}
+  \caption{สถาปัตยกรรมของระบบ}
+  \label{fig:architecture}
+\end{figure}
 
 \subsection{Technology Stack}
 \begin{tabularx}{\linewidth}{L{3.5cm} X L{4cm}}
   \toprule
   \textbf{ส่วน} & \textbf{เทคโนโลยี} & \textbf{เวอร์ชัน} \\
   \midrule
-  Frontend & \ph{React / Next.js} & \ph{...} \\
-  Backend & \ph{Node.js / Go / Python} & \ph{...} \\
-  Database & \ph{PostgreSQL} & \ph{16} \\
-  Cache / Queue & \ph{Redis} & \ph{7} \\
+  Frontend & TypeScript / Tailwind CSS & \ph{...} \\
+  Backend & TypeScript / Bun / Elysia & \ph{...} \\
+  Database & PostgreSQL & \ph{16} \\
   Container & Docker / Docker Compose & Docker $\geq$ 24, Compose v2 \\
   \bottomrule
 \end{tabularx}
@@ -38,4 +38,3 @@
   \ph{POST} & \ph{...} & \ph{...} & \ph{JWT} \\
   \bottomrule
 \end{tabularx}
-

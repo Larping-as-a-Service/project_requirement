@@ -7,7 +7,7 @@
   \item ใช้ \textbf{multi-stage build} เพื่อให้ image สำหรับ production มีขนาดเล็ก
   \item Container ต้องรันด้วย \textbf{non-root user}
   \item ห้ามใส่ secret ลงใน image ให้ส่งผ่าน environment variable หรือ Docker secrets เท่านั้น
-  \item Pin เวอร์ชันของ base image (เช่น \code{node:22-alpine} ไม่ใช่ \code{node:latest})
+  \item Pin เวอร์ชันของ base image (เช่น \code{oven/bun:1-alpine} ไม่ใช่ \code{oven/bun:latest})
   \item ทุก service ต้องมี \code{HEALTHCHECK} หรือ \code{healthcheck:} ใน compose
   \item Log ออกทาง stdout/stderr ไม่เขียนลงไฟล์ใน container
 \end{itemize}
@@ -18,9 +18,8 @@
   \textbf{Service} & \textbf{Image / Build} & \textbf{Port (host:container)} & \textbf{Volume} & \textbf{ขึ้นกับ} \\
   \midrule
   \endhead
-  \code{app} & build จาก \code{./Dockerfile} & \code{8080:8080} & -- & \code{db}, \code{redis} \\
+  \code{app} & build จาก \code{./Dockerfile} & \code{8080:8080} & -- & \code{db} \\
   \code{db} & \code{postgres:16-alpine} & \code{5432:5432} (dev เท่านั้น) & \code{db\_data} & -- \\
-  \code{redis} & \code{redis:7-alpine} & \code{6379:6379} (dev เท่านั้น) & \code{redis\_data} & -- \\
   \ph{service อื่น} & \ph{...} & \ph{...} & \ph{...} & \ph{...} \\
   \bottomrule
 \end{longtable}
@@ -39,13 +38,12 @@
   \code{POSTGRES\_USER} & ใช่ & \code{app} & ผู้ใช้ database \\
   \code{POSTGRES\_PASSWORD} & ใช่ & -- & รหัสผ่าน database (secret) \\
   \code{POSTGRES\_DB} & ใช่ & \code{app} & ชื่อ database \\
-  \code{REDIS\_URL} & ไม่ & \code{redis://redis:6379/0} & Connection string ของ Redis \\
   \ph{ตัวแปรอื่น} & \ph{...} & \ph{...} & \ph{...} \\
   \bottomrule
 \end{longtable}
 
 \subsection{สภาพแวดล้อม (Environments)}
-\begin{tabularx}{\linewidth}{L{2.4cm} L{5.6cm} X}
+\begin{tabularx}{\linewidth}{L{2.9cm} L{5.4cm} X}
   \toprule
   \textbf{Environment} & \textbf{ไฟล์ Compose} & \textbf{ความแตกต่าง} \\
   \midrule
@@ -56,15 +54,20 @@
 \end{tabularx}
 
 \subsection{คำสั่งที่ต้องรองรับ}
-\begin{lstlisting}
-cp .env.example .env              # ตั้งค่าครั้งแรก
-docker compose up -d --build      # รันระบบ (dev)
-docker compose logs -f app        # ดู log
-docker compose exec app sh        # เข้า container
-docker compose down               # หยุดระบบ
-docker compose down -v            # หยุดและลบข้อมูล volume
-docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d   # production
-\end{lstlisting}
+% ใช้ตารางแทน lstlisting เพราะ listings วางสระและวรรณยุกต์ไทยผิดที่
+\begin{tabularx}{\linewidth}{L{9.6cm} X}
+  \toprule
+  \textbf{คำสั่ง} & \textbf{ใช้ทำอะไร} \\
+  \midrule
+  \code{cp .env.example .env} & ตั้งค่าครั้งแรก \\
+  \code{docker compose up -d -{}-build} & รันระบบ (dev) \\
+  \code{docker compose logs -f app} & ดู log \\
+  \code{docker compose exec app sh} & เข้าไปใน container \\
+  \code{docker compose down} & หยุดระบบ \\
+  \code{docker compose down -v} & หยุดระบบและลบข้อมูลใน volume \\
+  \code{docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d} & รันระบบ (production) \\
+  \bottomrule
+\end{tabularx}
 
 \subsection{เกณฑ์การยอมรับด้าน Docker}
 \begin{itemize}[label=\todo]
