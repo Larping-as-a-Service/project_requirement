@@ -1,0 +1,15 @@
+.env
+!.env.example
+
+# LaTeX build output
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+*.xdv
+*.synctex.gz
+
+# PDF ที่คอมไพล์จาก Docker
+docs/build/

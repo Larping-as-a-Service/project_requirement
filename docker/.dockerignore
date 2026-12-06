@@ -1,0 +1,12 @@
+# คัดลอกไปไว้ที่ root ของโปรเจกต์
+.git
+.gitignore
+node_modules
+dist
+coverage
+*.log
+.env
+.env.*
+!.env.example
+docker-compose*.yml
+docs
