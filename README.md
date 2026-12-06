@@ -7,7 +7,8 @@ Template เอกสาร Requirement (LaTeX) ของโปรเจกต�
 ```
 .
 ├── docs/
-│   └── requirements.tex                      # แม่แบบเอกสาร SRS แบบ LaTeX (หัวข้อ Docker อยู่ข้อ 6)
+│   ├── requirements.tex                      # แม่แบบเอกสาร SRS แบบ LaTeX (หัวข้อ Docker อยู่ข้อ 6)
+│   └── Dockerfile                            # image สำหรับคอมไพล์ requirements.tex เป็น PDF
 └── docker/
     ├── Dockerfile.template                   # multi-stage, non-root, healthcheck
     ├── docker-compose.template.yml           # app + PostgreSQL + Redis
@@ -21,7 +22,19 @@ Template เอกสาร Requirement (LaTeX) ของโปรเจกต�
 
 1. แก้ข้อมูลโปรเจกต์ที่ต้นไฟล์ `docs/requirements.tex` (`\ProjectName`, `\DocVersion`, `\DocAuthor` ฯลฯ)
 2. กรอกช่องที่เขียนว่า `\ph{...}` ซึ่งจะแสดงเป็นตัวเอียงสีเทาใน PDF ค้นหาคำว่า `\ph{` เพื่อดูว่ายังเหลือช่องไหนที่ไม่ได้กรอก
-3. คอมไพล์ด้วย **XeLaTeX** (จำเป็นสำหรับภาษาไทย)
+3. คอมไพล์ด้วย **Docker** (แนะนำ ไม่ต้องติดตั้ง LaTeX หรือฟอนต์ไทยบนเครื่อง)
+
+   ```bash
+   docker build -t srs-latex docs
+   ```
+
+   ```bash
+   docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/docs:/work" srs-latex
+   ```
+
+   จะได้ไฟล์ `docs/build/requirements.pdf` ส่วน image (Ubuntu 24.04 + TeX Live + ฟอนต์ไทย) มีขนาดประมาณ 1 GB สร้างครั้งเดียวแล้วใช้ซ้ำได้
+
+   หรือคอมไพล์บนเครื่องด้วย **XeLaTeX** (จำเป็นสำหรับภาษาไทย)
 
    ```bash
    cd docs && latexmk -xelatex requirements.tex

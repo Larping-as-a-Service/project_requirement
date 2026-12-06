@@ -10,3 +10,6 @@
 *.fdb_latexmk
 *.xdv
 *.synctex.gz
+
+# PDF ที่คอมไพล์จาก Docker
+docs/build/
