@@ -1,9 +1,15 @@
 # ===== คอมไพล์เอกสาร requirements.tex ด้วย XeLaTeX ใน Docker =====
-# Build:  docker build -t srs-latex docs
-# Run:    docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/docs:/work" srs-latex
-# ผลลัพธ์: docs/build/requirements.pdf
+#
+# วิธีที่ 1 (แนะนำ): build แล้วได้ไฟล์ PDF ออกมาเลย — ใช้ได้ทั้ง Linux / macOS / Windows
+#   docker build -o docs/build docs
+#   → ได้ไฟล์ docs/build/requirements.pdf
+#
+# วิธีที่ 2: สร้าง image ไว้ใช้ซ้ำ แล้ว mount โฟลเดอร์ docs เข้าไปคอมไพล์ (Linux / macOS)
+#   docker build --target tex -t srs-latex docs
+#   docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/docs:/work" srs-latex
 
-FROM ubuntu:24.04
+# ---------- Stage 1: เครื่องมือ LaTeX + ฟอนต์ไทย ----------
+FROM ubuntu:24.04 AS tex
 
 RUN apt-get update \
  && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
@@ -23,3 +29,12 @@ WORKDIR /work
 
 ENTRYPOINT ["latexmk", "-xelatex", "-interaction=nonstopmode", "-halt-on-error", "-outdir=build"]
 CMD ["requirements.tex"]
+
+# ---------- Stage 2: คอมไพล์เอกสาร ----------
+FROM tex AS compile
+COPY . /work
+RUN latexmk -xelatex -interaction=nonstopmode -halt-on-error -outdir=build requirements.tex
+
+# ---------- Stage 3: เหลือแค่ไฟล์ PDF (ใช้กับ docker build -o) ----------
+FROM scratch AS pdf
+COPY --from=compile /work/build/requirements.pdf /requirements.pdf
