@@ -1,6 +1,8 @@
 # ===== คอมไพล์เอกสาร requirements.tex ด้วย XeLaTeX ใน Docker =====
 #
-# วิธีที่ 1 (แนะนำ): build แล้วได้ไฟล์ PDF ออกมาเลย — ใช้ได้ทั้ง Linux / macOS / Windows
+# ปกติใช้ผ่าน Makefile ที่ root ของ repo: make / make watch / make help
+#
+# วิธีที่ 1: build แล้วได้ไฟล์ PDF ออกมาเลย — ใช้ได้ทั้ง Linux / macOS / Windows
 #   docker build -o docs/build docs
 #   → ได้ไฟล์ docs/build/requirements.pdf
 #
