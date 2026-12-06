@@ -1,0 +1,36 @@
+\section{ภาพรวมระบบ (Overall Description)}
+
+\subsection{ปัญหาและเป้าหมายทางธุรกิจ}
+\begin{tabularx}{\linewidth}{X X X}
+  \toprule
+  \textbf{เป้าหมาย} & \textbf{ตัวชี้วัด (KPI)} & \textbf{ค่าเป้าหมาย} \\
+  \midrule
+  \ph{เช่น ลดเวลาออกใบเสนอราคา} & \ph{เวลาเฉลี่ยต่อใบ} & \ph{จาก 30 นาที เหลือ 5 นาที} \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{ผู้ใช้งานและบทบาท (User Roles)}
+\begin{tabularx}{\linewidth}{L{3cm} X X}
+  \toprule
+  \textbf{บทบาท} & \textbf{คำอธิบาย} & \textbf{สิทธิ์หลัก} \\
+  \midrule
+  Admin & \ph{...} & \ph{...} \\
+  User  & \ph{...} & \ph{...} \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{สมมติฐานและข้อจำกัด}
+\begin{itemize}
+  \item \textbf{สมมติฐาน:} \ph{เช่น ผู้ใช้มีอินเทอร์เน็ตตลอดเวลา}
+  \item \textbf{ข้อจำกัด:} \ph{เช่น ต้องใช้ PostgreSQL เดิมขององค์กร, งบประมาณ, กำหนดส่ง}
+\end{itemize}
+
+\subsection{ระบบภายนอกที่เกี่ยวข้อง}
+\begin{tabularx}{\linewidth}{X X X}
+  \toprule
+  \textbf{ระบบ} & \textbf{ใช้ทำอะไร} & \textbf{รูปแบบการเชื่อมต่อ} \\
+  \midrule
+  \ph{Payment gateway} & \ph{รับชำระเงิน} & \ph{REST / Webhook} \\
+  \bottomrule
+\end{tabularx}
+

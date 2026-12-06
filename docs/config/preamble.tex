@@ -1,0 +1,55 @@
+% ===== แพ็กเกจ ฟอนต์ และมาโคร (ปกติไม่ต้องแก้) =====
+% ---------- ฟอนต์และภาษาไทย ----------
+\usepackage{fontspec}
+\XeTeXlinebreaklocale "th"          % ตัดคำภาษาไทยอัตโนมัติ
+\XeTeXlinebreakskip = 0pt plus 1pt
+% เปลี่ยนฟอนต์ได้ เช่น "TH Sarabun New" (ถ้าติดตั้งไว้), Laksaman, Garuda, Norasi
+\setmainfont{Laksaman}[Script=Thai, Scale=1.15]
+\setsansfont{Laksaman}[Script=Thai, Scale=1.15]
+\setmonofont{Tlwg Mono}[Script=Thai, Scale=0.95]
+\linespread{1.15}
+
+% ---------- แพ็กเกจ ----------
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{listings}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{amssymb}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- มาโครช่วยเขียน ----------
+% \ph{...} = ช่องที่ต้องกรอก (แสดงเป็นสีเทาตัวเอียง) — ค้นหา "\ph{" เพื่อหาช่องที่ยังไม่กรอก
+\newcommand{\ph}[1]{\textcolor{gray}{\textit{<#1>}}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\todo}{$\square$}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.25}
+
+\lstset{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{gray!8},
+  frame=single, rulecolor=\color{gray!40},
+  breaklines=true, columns=fullflexible,
+  keepspaces=true, showstringspaces=false
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\ProjectName}
+\fancyhead[R]{Software Requirements Specification}
+\fancyfoot[L]{เวอร์ชัน \DocVersion}
+\fancyfoot[R]{หน้า \thepage}
+
+\titleformat{\section}{\Large\bfseries\color{blue!50!black}}{\thesection.}{0.6em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.6em}{}
+
+
+% หัวข้อสารบัญเป็นภาษาไทย
+\renewcommand{\contentsname}{สารบัญ}

@@ -1,0 +1,13 @@
+\section{การ Deploy และ CI/CD}
+\begin{tabularx}{\linewidth}{L{2.6cm} L{4.2cm} X}
+  \toprule
+  \textbf{ขั้นตอน} & \textbf{เครื่องมือ} & \textbf{รายละเอียด} \\
+  \midrule
+  Lint \& Test & \ph{GitHub Actions} & รันทุก Pull Request \\
+  Build image & \code{docker build} & tag ด้วย git SHA และ semver \\
+  Push image & \ph{GHCR / Docker Hub / ECR} & \ph{registry/org/app:tag} \\
+  Deploy & \ph{Compose บน VM / Kubernetes / Cloud Run} & \ph{...} \\
+  Rollback & deploy image tag ก่อนหน้า & ภายใน \ph{10} นาที \\
+  \bottomrule
+\end{tabularx}
+

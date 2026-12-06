@@ -1,0 +1,17 @@
+\section{ความต้องการที่ไม่ใช่ฟังก์ชัน (Non-Functional Requirements)}
+
+\begin{longtable}{L{1.6cm} L{2.6cm} L{6.4cm} L{3.8cm}}
+  \toprule
+  \textbf{รหัส} & \textbf{หมวด} & \textbf{ความต้องการ} & \textbf{วิธีวัดผล} \\
+  \midrule
+  \endhead
+  NFR-001 & Performance & \ph{API ตอบกลับ p95 < 300 ms} & \ph{Load test 100 RPS} \\
+  NFR-002 & Availability & \ph{Uptime $\geq$ 99.5\% ต่อเดือน} & \ph{Monitoring} \\
+  NFR-003 & Security & \ph{รหัสผ่านเก็บด้วย bcrypt/argon2 และใช้ HTTPS ทั้งหมด} & \ph{Security review} \\
+  NFR-004 & Scalability & \ph{รองรับผู้ใช้พร้อมกัน 1,000 คน} & \ph{Load test} \\
+  NFR-005 & Maintainability & \ph{Test coverage $\geq$ 70\%} & \ph{CI report} \\
+  NFR-006 & Compliance & \ph{PDPA: ขอความยินยอม และลบข้อมูลได้} & \ph{Checklist} \\
+  NFR-007 & Portability & ทุก service ต้องรันได้ด้วย Docker (ดูหัวข้อ~\ref{sec:docker}) & \code{docker compose up} สำเร็จบนเครื่องใหม่ \\
+  \bottomrule
+\end{longtable}
+

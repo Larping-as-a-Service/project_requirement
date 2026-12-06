@@ -7,7 +7,25 @@ Template เอกสาร Requirement (LaTeX) ของโปรเจกต�
 ```
 .
 ├── docs/
-│   ├── requirements.tex                      # แม่แบบเอกสาร SRS แบบ LaTeX (หัวข้อ Docker อยู่ข้อ 6)
+│   ├── requirements.tex                      # ไฟล์หลัก: รวมทุกหัวข้อด้วย \input
+│   ├── config/
+│   │   ├── project-info.tex                  # ชื่อโปรเจกต์ เวอร์ชัน ผู้จัดทำ (แก้ไฟล์นี้ก่อน)
+│   │   └── preamble.tex                      # แพ็กเกจ ฟอนต์ไทย มาโคร
+│   ├── sections/                             # 1 ไฟล์ = 1 หัวข้อ = ขึ้นหน้าใหม่
+│   │   ├── 00-titlepage.tex
+│   │   ├── 00-revision-history.tex
+│   │   ├── 01-introduction.tex
+│   │   ├── 02-overall-description.tex
+│   │   ├── 03-functional-requirements.tex
+│   │   ├── 04-non-functional-requirements.tex
+│   │   ├── 05-architecture.tex
+│   │   ├── 06-docker.tex                     # ความต้องการด้าน Docker
+│   │   ├── 07-deployment.tex
+│   │   ├── 08-monitoring.tex
+│   │   ├── 09-testing.tex
+│   │   ├── 10-risks.tex
+│   │   ├── 11-timeline.tex
+│   │   └── 12-sign-off.tex
 │   └── Dockerfile                            # image สำหรับคอมไพล์ requirements.tex เป็น PDF
 └── docker/
     ├── Dockerfile.template                   # multi-stage, non-root, healthcheck
@@ -20,9 +38,10 @@ Template เอกสาร Requirement (LaTeX) ของโปรเจกต�
 
 ## เขียนเอกสาร Requirement
 
-1. แก้ข้อมูลโปรเจกต์ที่ต้นไฟล์ `docs/requirements.tex` (`\ProjectName`, `\DocVersion`, `\DocAuthor` ฯลฯ)
-2. กรอกช่องที่เขียนว่า `\ph{...}` ซึ่งจะแสดงเป็นตัวเอียงสีเทาใน PDF ค้นหาคำว่า `\ph{` เพื่อดูว่ายังเหลือช่องไหนที่ไม่ได้กรอก
-3. คอมไพล์ด้วย **Docker** (แนะนำ ไม่ต้องติดตั้ง LaTeX หรือฟอนต์ไทยบนเครื่อง)
+1. แก้ข้อมูลโปรเจกต์ใน `docs/config/project-info.tex` (`\ProjectName`, `\DocVersion`, `\DocAuthor` ฯลฯ)
+2. เขียนเนื้อหาแต่ละหัวข้อในไฟล์ของมันใน `docs/sections/` โดยแต่ละหัวข้อจะขึ้นหน้าใหม่ ถ้าจะเพิ่ม ลบ หรือสลับหัวข้อ ให้แก้บรรทัด `\input{...}` ใน `docs/requirements.tex` และถ้าไม่ต้องการให้ขึ้นหน้าใหม่ ให้ปิดบรรทัด `\sectionbreak` ในไฟล์เดียวกัน
+3. กรอกช่องที่เขียนว่า `\ph{...}` ซึ่งจะแสดงเป็นตัวเอียงสีเทาใน PDF ค้นหาคำว่า `\ph{` เพื่อดูว่ายังเหลือช่องไหนที่ไม่ได้กรอก
+4. คอมไพล์ด้วย **Docker** (แนะนำ ไม่ต้องติดตั้ง LaTeX หรือฟอนต์ไทยบนเครื่อง)
 
    ```bash
    docker build -t srs-latex docs
