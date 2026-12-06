@@ -1,6 +1,6 @@
 # Project Requirement Template
 
-Template เอกสาร Requirement (LaTeX) ของโปรเจกต์ พร้อมไฟล์ Docker ตั้งต้น
+Template เอกสาร Requirement (Software Requirements Specification) แบบ LaTeX ภาษาไทย
 
 ## โครงสร้าง
 
@@ -26,14 +26,7 @@ Template เอกสาร Requirement (LaTeX) ของโปรเจกต�
 │   │   ├── 10-risks.tex
 │   │   ├── 11-timeline.tex
 │   │   └── 12-sign-off.tex
-│   └── Dockerfile                            # image สำหรับคอมไพล์ requirements.tex เป็น PDF
-└── docker/
-    ├── Dockerfile.template                   # multi-stage, non-root, healthcheck
-    ├── docker-compose.template.yml           # app + PostgreSQL + Redis
-    ├── docker-compose.override.template.yml  # สำหรับ development
-    ├── docker-compose.prod.template.yml      # สำหรับ production
-    ├── .env.example
-    └── .dockerignore
+│   └── Dockerfile                            # คอมไพล์ requirements.tex เป็น PDF ด้วย Docker
 ```
 
 ## เขียนเอกสาร Requirement
@@ -74,22 +67,3 @@ Template เอกสาร Requirement (LaTeX) ของโปรเจกต�
    ```
 
    ฟอนต์เริ่มต้นคือ Laksaman (จาก `fonts-thai-tlwg`) ถ้าต้องการใช้ TH Sarabun New ให้แก้บรรทัด `\setmainfont` ส่วนบน Overleaf ให้ตั้ง Compiler เป็น XeLaTeX และถ้าหาฟอนต์ไม่เจอ ให้อัปโหลดไฟล์ฟอนต์ขึ้นไปในโปรเจกต์
-
-## ใช้ไฟล์ Docker
-
-```bash
-cp docker/Dockerfile.template Dockerfile
-cp docker/docker-compose.template.yml docker-compose.yml
-cp docker/docker-compose.override.template.yml docker-compose.override.yml
-cp docker/docker-compose.prod.template.yml docker-compose.prod.yml
-cp docker/.env.example .env
-cp docker/.dockerignore .dockerignore
-```
-
-แก้ base image และคำสั่ง build ใน `Dockerfile` ให้ตรงกับภาษาที่ใช้ แล้วรัน
-
-```bash
-docker compose up -d --build
-```
-
-ตาราง service, environment variable และเกณฑ์การยอมรับด้าน Docker อยู่ในข้อ 6 ของเอกสาร requirement
