@@ -12,10 +12,12 @@
 % ---------- แพ็กเกจ ----------
 \usepackage[margin=2.2cm, headheight=16pt]{geometry}
 \usepackage{xcolor}
+\usepackage{colortbl}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{xltabular} % tabularx that breaks across pages
 \usepackage{enumitem}
 \usepackage{listings}
 \usepackage{fancyhdr}
@@ -44,6 +46,8 @@
 \newcommand{\code}[1]{\texttt{#1}}
 \newcommand{\todo}{$\square$}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+% \rowsep = เส้นเทาอ่อนคั่นแถว ให้แต่ละแถวเป็นโซนของตัวเอง
+\newcommand{\rowsep}{\arrayrulecolor{gray!35}\midrule\arrayrulecolor{black}}
 \setlength{\tabcolsep}{5pt}
 \renewcommand{\arraystretch}{1.25}
 
