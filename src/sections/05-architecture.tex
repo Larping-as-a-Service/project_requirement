@@ -33,11 +33,11 @@
   \bottomrule
   \endlastfoot
   branches & branch\_id, branch\_code (ไม่ซ้ำ), name, address, tax\_branch\_no, is\_active, created\_at & Organization; 1-N users, goods\_receipts, imported\_items, sales, tax\_invoices, daily\_closings, loans, claims \\ \rowsep
-  items & item\_id, brand, model, capacity, color, barcode, sale\_price, warranty\_months, has\_imei, is\_active, created\_at, updated\_at & ข้อมูลหลักของสินค้า 1 รุ่น; 1-N imported\_items \\ \rowsep
+  items & item\_id, name, brand, model, attributes (เช่น ความจุ สี), barcode, sale\_price, warranty\_months, serial\_type, is\_active, created\_at, updated\_at & ข้อมูลหลักของสินค้า 1 รุ่น; 1-N imported\_items \\ \rowsep
   vat\_rates & vat\_rate\_id, name, rate, effective\_from & 1-N imported\_items \\ \rowsep
   suppliers & supplier\_id, company\_name, tax\_id, phone, address, is\_active, created\_at, updated\_at & 1-N goods\_receipts, imported\_items, claims \\ \rowsep
   goods\_receipts & receipt\_id, branch\_id, supplier\_id, status, tax\_invoice\_no, tax\_invoice\_date, amount\_before\_vat, vat\_amount, reject\_reason, received\_by, received\_at, approved\_by, approved\_at & N-1 branches, suppliers, users (received\_by, approved\_by); 1-N imported\_items \\ \rowsep
-  imported\_items & imported\_item\_id, branch\_id, receipt\_id, item\_id, supplier\_id, imei (ว่างได้สำหรับอุปกรณ์เสริม), quantity, status, cost\_price, net\_cost\_price, vat\_rate\_id, warranty\_start\_at, warranty\_end\_at, received\_at & N-1 branches, goods\_receipts, items, suppliers, vat\_rates; 1-N sold\_items, claims \\ \rowsep
+  imported\_items & imported\_item\_id, branch\_id, receipt\_id, item\_id, supplier\_id, serial\_no (ว่างได้สำหรับสินค้าที่ไม่ติดตามรายชิ้น), quantity, status, cost\_price, net\_cost\_price, vat\_rate\_id, warranty\_start\_at, warranty\_end\_at, received\_at & N-1 branches, goods\_receipts, items, suppliers, vat\_rates; 1-N sold\_items, claims \\ \rowsep
   sales & sale\_id, branch\_id, sale\_no, status, customer\_name, customer\_phone, subtotal, discount\_total, total, sold\_by, created\_at, closed\_at & บิลขาย 1 ใบ; N-1 branches, users (sold\_by); 1-N sold\_items, sale\_payments, discount\_approvals; 1-1 tax\_invoices, loans \\ \rowsep
   sold\_items & sold\_item\_id, sale\_id, imported\_item\_id, quantity, unit\_price, discount, net\_profit & N-1 sales, imported\_items \\ \rowsep
   discount\_approvals & discount\_approval\_id, sale\_id, discount\_amount, status, reason, requested\_by, requested\_at, approved\_by, decided\_at & N-1 sales, users (requested\_by, approved\_by) \\ \rowsep
@@ -68,6 +68,16 @@
   \item \code{claims.status}: รับเรื่อง, ส่ง supplier, ปิดแล้ว (US-13, US-14)
 \end{itemize}
 ชื่อตารางทั้งหมดเป็นพหูพจน์และ snake\_case
+
+\paragraph{รองรับธุรกิจอื่น}
+ตารางสินค้าใช้ชื่อกลางที่ไม่ผูกกับโทรศัพท์ เพื่อนำไปใช้กับร้านประเภทอื่นได้
+\begin{itemize}
+  \item \code{items.serial\_type}: วิธีติดตามสินค้ารายชิ้น เช่น \code{imei} (โทรศัพท์),
+        \code{serial} (เลขเครื่องของสินค้าอื่น) หรือ \code{none} (นับเป็นจำนวน เช่น อุปกรณ์เสริม)
+  \item \code{imported\_items.serial\_no}: เลขประจำชิ้นตาม \code{serial\_type}
+        สำหรับร้านนี้คือ IMEI
+  \item \code{items.attributes}: คุณสมบัติที่ต่างกันตามประเภทสินค้า เช่น ความจุและสีของโทรศัพท์
+\end{itemize}
 
 
 \subsection{API (สรุป)}
@@ -112,7 +122,7 @@
   POST & \code{/receipts/:id/approve} & ยืนยันใบรับสินค้า (US-08) & manager \\
   POST & \code{/receipts/:id/reject} & ตีกลับพร้อมเหตุผล (US-08) & manager \\
   GET & \code{/stock} & stock แยกตามรุ่น สาขา สถานะ (US-20) & Owner, manager \\
-  GET & \code{/devices/:imei} & สถานะและประวัติของเครื่อง (US-20) & ทุกบทบาท \\
+  GET & \code{/devices/:serial\_no} & สถานะและประวัติของเครื่องจาก IMEI (US-20) & ทุกบทบาท \\
   \multicolumn{4}{l}{\textit{ขายและรับชำระเงิน}} \\
   POST & \code{/sales} & เปิดบิลขาย (US-09) & branch\_staff \\
   POST & \code{/sales/:id/items} & สแกนสินค้าเข้าบิล (US-09) & branch\_staff \\
