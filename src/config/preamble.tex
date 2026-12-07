@@ -111,10 +111,15 @@
     Then & #3 \\
   \end{tabularx}}
 
+% หัวข้อย่อยในกลุ่ม user story: เว้นที่ด้านบน และไม่ปล่อยให้หัวข้อค้างอยู่ท้ายหน้า
+\newcommand{\usgroup}[1]{\par\needspace{12\baselineskip}\vspace{1.2ex}%
+  {\normalsize\bfseries\color{blue!50!black}#1}\par\nopagebreak\vspace{0.4ex}}
+
 % ---------- Diagram (TikZ) ----------
 % ซอร์สของ diagram อยู่ใน src/figures/*.tex แล้วใช้ \input{figures/ชื่อไฟล์}
 \usepackage{needspace}
 \usepackage{float}                 % [H] = วางรูปตรงตำแหน่งที่เขียน
+\usepackage{flafter}               % รูปไม่ลอยขึ้นไปก่อนตำแหน่งที่เขียน (เช่น ก่อนหัวข้อของมัน)
 \usepackage[font=small, labelfont=bf, skip=6pt, justification=raggedright, singlelinecheck=true]{caption}
 \renewcommand{\figurename}{รูปที่}
 \renewcommand{\tablename}{ตารางที่}

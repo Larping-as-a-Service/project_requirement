@@ -1,17 +1,21 @@
 \section{ความต้องการที่ไม่ใช่ฟังก์ชัน (Non-Functional Requirements)}
 
-\begin{longtable}{L{1.6cm} L{2.6cm} L{6.4cm} L{3.8cm}}
+ค่าที่เป็น\ph{สีเทา}เป็นค่าตั้งต้นที่ทีมต้องยืนยัน
+
+\begin{xltabular}{\linewidth}{L{1.6cm} L{2.4cm} X L{3.6cm}}
   \toprule
   \textbf{รหัส} & \textbf{หมวด} & \textbf{ความต้องการ} & \textbf{วิธีวัดผล} \\
   \midrule
   \endhead
-  NFR-001 & Performance & \ph{API ตอบกลับ p95 < 300 ms} & \ph{Load test 100 RPS} \\
-  NFR-002 & Availability & \ph{Uptime $\geq$ 99.5\% ต่อเดือน} & \ph{Monitoring} \\
-  NFR-003 & Security & \ph{รหัสผ่านเก็บด้วย bcrypt/argon2 และใช้ HTTPS ทั้งหมด} & \ph{Security review} \\
-  NFR-004 & Scalability & \ph{รองรับผู้ใช้พร้อมกัน 1,000 คน} & \ph{Load test} \\
-  NFR-005 & Maintainability & \ph{Test coverage $\geq$ 70\%} & \ph{CI report} \\
-  NFR-006 & Compliance & \ph{PDPA: ขอความยินยอม และลบข้อมูลได้} & \ph{Checklist} \\
-  NFR-007 & Portability & ทุก service ต้องรันได้ด้วย Docker (ดูหัวข้อ~\ref{sec:docker}) & \code{docker compose up} สำเร็จบนเครื่องใหม่ \\
+  NFR-001 & Performance & สแกน serial number หรือบาร์โค้ดแล้วสินค้าขึ้นในบิลภายใน \ph{1 วินาที} และ API ตอบกลับ p95 ไม่เกิน \ph{500 ms} & Load test ที่ผู้ใช้พร้อมกันตาม NFR-004 \\ \rowsep
+  NFR-002 & Availability & ระบบใช้งานได้ตลอดเวลาเปิดร้าน \ph{09:00--21:00} ไม่ต่ำกว่า \ph{99.5\%} ต่อเดือน ปิดปรับปรุงได้เฉพาะนอกเวลาเปิดร้าน & Uptime check (หัวข้อ Monitoring) \\ \rowsep
+  NFR-003 & Security & เก็บรหัสผ่านด้วย argon2 หรือ bcrypt, ใช้ HTTPS ทั้งหมด, JWT หมดอายุใน \ph{8 ชั่วโมง}, ล็อกบัญชีเมื่อใส่รหัสผิด \ph{5} ครั้ง, ทุก API ตรวจสิทธิ์ตามบทบาทและสาขาที่ฝั่ง server & Security review และ test สิทธิ์ข้ามสาขา \\ \rowsep
+  NFR-004 & Capacity & รองรับผู้ใช้พร้อมกัน \ph{30 คน} (\ph{5} สาขา) และข้อมูลขาย \ph{5 ปี} โดยไม่ช้าลงเกิน NFR-001 & Load test ด้วยข้อมูลจำลอง 5 ปี \\ \rowsep
+  NFR-005 & Data retention & เก็บใบกำกับภาษี รายงานภาษี และประวัติการทำรายการไม่น้อยกว่า \ph{5 ปี} \ph{ยืนยันกับผู้ทำบัญชี} และห้ามลบ & ตรวจ policy ของ database และ backup \\ \rowsep
+  NFR-006 & Compliance (PDPA) & เก็บข้อมูลส่วนบุคคลของลูกค้า (ชื่อ เบอร์โทร ที่อยู่ เลขผู้เสียภาษี) เท่าที่จำเป็นต่อการออกใบกำกับภาษีและ claim, branch\_staff เห็นข้อมูลลูกค้าเฉพาะบิลที่กำลังทำ และมีช่องทางให้ลูกค้าขอดูหรือแก้ข้อมูล & Checklist PDPA \\ \rowsep
+  NFR-007 & Portability & ทุก service ต้องรันได้ด้วย Docker (ดูหัวข้อ~\ref{sec:docker}) & \code{docker compose up} สำเร็จบนเครื่องใหม่ \\ \rowsep
+  NFR-008 & Backup & สำรอง database ทุกวัน เก็บย้อนหลัง \ph{30 วัน} เก็บนอกเครื่องที่รันระบบ และกู้คืนได้ภายใน \ph{4 ชั่วโมง} & ทดสอบ restore ทุกเดือน \\ \rowsep
+  NFR-009 & Usability & ใช้งานได้บน browser ของคอมพิวเตอร์และแท็บเล็ตที่เคาน์เตอร์ (จอกว้างตั้งแต่ \ph{1024 px}) ใช้เครื่องสแกนแบบ USB HID ได้โดยไม่ต้องลง driver และพนักงานใหม่ขายบิลแรกได้หลังสอน \ph{30 นาที} & ทดสอบกับพนักงานจริง \\ \rowsep
+  NFR-010 & Maintainability & Test coverage ของ backend ไม่ต่ำกว่า \ph{70\%} และทุก Pull Request ต้องผ่าน lint และ test & รายงานจาก CI \\
   \bottomrule
-\end{longtable}
-
+\end{xltabular}

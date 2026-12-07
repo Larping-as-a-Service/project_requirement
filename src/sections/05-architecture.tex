@@ -1,4 +1,5 @@
 \section{สถาปัตยกรรมและข้อมูล (Architecture \& Data)}
+\label{sec:architecture}
 
 \subsection{แผนภาพสถาปัตยกรรม}
 \begin{figure}[H]
@@ -32,28 +33,50 @@
   \endhead
   \bottomrule
   \endlastfoot
-  branches & branch\_id, name, schema\_id & Organization; 1-N users, goods\_receipts, imported\_items, sold\_items, tax\_invoices, daily\_closings \\ \rowsep
-  items & item\_id, name, created\_at, updated\_at & 1-N imported\_items \\ \rowsep
-  vat & vat\_id, vat\_type, obtain & 1-N imported\_items \\ \rowsep
-  supplyers & supplyer\_id, company, created\_at, updated\_at & 1-N imported\_items, 1-N claim \\ \rowsep
-  goods\_receipts & receipt\_id, branch\_id, status, tax\_invoice\_no, tax\_invoice\_date, amount\_before\_vat, vat\_amount, reject\_reason, received\_at, approved\_at & N-1 branches, supplyers, users (received\_by, approved\_by); 1-N imported\_items \\ \rowsep
-  imported\_items & imported\_item\_id, branch\_id, receipt\_id, identical\_id, obtained\_price, net\_obtained\_price, is\_sold, has\_guarantee, active\_guarantee\_at, is\_activated\_guarantee, obtained\_at & N-1 branches, goods\_receipts, items, vat, supplyers (obtained\_from), users (obtained\_by) \\ \rowsep
-  sold\_items & sold\_item\_id, branch\_id, tax\_invoice\_id, identical\_id, sold\_item\_price, discount, net\_profit, sold\_at & N-1 branches, imported\_items, payment\_channels, tax\_invoices, users (sold\_by); 1-N discount\_approvals \\ \rowsep
-  discount\_approvals & discount\_approval\_id, sold\_item\_id, discount\_amount, status, reason, requested\_at, decided\_at & N-1 sold\_items, users (requested\_by, approved\_by) \\ \rowsep
-  tax\_invoices & tax\_invoice\_id, branch\_id, invoice\_no, customer\_name, customer\_tax\_id, customer\_address, amount\_before\_vat, vat\_amount, issued\_at, is\_voided, void\_reason & N-1 branches, users (issued\_by); 1-N sold\_items \\ \rowsep
-  payment\_channels & payment\_channel\_id, payment\_channel, paid, created\_at, updated\_at & 1-N sold\_items, loan\_statement \\ \rowsep
-  daily\_closings & daily\_closing\_id, branch\_id, business\_date, expected\_amount, counted\_amount, difference, reason, closed\_at & N-1 branches, users (closed\_by) \\ \rowsep
-  loan\_items & loan\_item\_id, full\_price, start\_at, end\_at, payment\_amount\_per\_payment\_cycle, payment\_cycle & N-1 imported\_items, contacts/addresses (ลูกค้า, พยาน), users (provider\_by); 1-N loan\_statement \\ \rowsep
-  loan\_statement & payment\_id, paid, paid\_type, paid\_at, obtained\_by & N-1 loan\_items, payment\_channels \\ \rowsep
-  contacts & contact\_id, contact\_channel\_type, contact\_channel & 1-N loan\_items, claim \\ \rowsep
-  addresses & address\_id, full\_name, phone\_number, address\_line1-2, sub\_district, district, province, postal\_code, country & 1-N loan\_items, claim \\ \rowsep
-  claim & claim\_id, damage\_detail, obtained\_at, expected\_receipt & N-1 contacts, addresses, supplyers \\ \rowsep
-  users & user\_id, branch\_id, title, first\_name, last\_name, salary, is\_active, joined\_at, updated\_at & N-1 branches (Owner ไม่มีสาขา); N-M roles (ผ่าน user\_roles) \\ \rowsep
-  roles & role\_id, role\_name & N-1 permissions; N-M users \\ \rowsep
-  user\_roles & id, user\_id, role\_id & N-1 users, roles \\ \rowsep
-  permissions & permission\_id, permission\_name, is\_allow & 1-N roles \\ \rowsep
-  audit\_logs & audit\_log\_id, branch\_id, action, entity, entity\_id, before\_value, after\_value, created\_at & N-1 branches, users (performed\_by); เพิ่มได้อย่างเดียว แก้หรือลบไม่ได้ \\
+  branches & branch\_id, branch\_code (ไม่ซ้ำ), name, address, tax\_branch\_no, is\_active, created\_at & Organization; 1-N users, goods\_receipts, imported\_items, sales, tax\_invoices, daily\_closings, claims \\ \rowsep
+  items & item\_id, name, brand, model, attributes (เช่น ความจุ สี), barcode, sale\_price, warranty\_months, serial\_type, is\_active, created\_at, updated\_at & ข้อมูลหลักของสินค้า 1 รุ่น; 1-N imported\_items \\ \rowsep
+  vat\_rates & vat\_rate\_id, name, rate, effective\_from & 1-N imported\_items \\ \rowsep
+  suppliers & supplier\_id, company\_name, tax\_id, phone, address, is\_active, created\_at, updated\_at & 1-N goods\_receipts, imported\_items, claims \\ \rowsep
+  goods\_receipts & receipt\_id, branch\_id, supplier\_id, status, tax\_invoice\_no, tax\_invoice\_date, amount\_before\_vat, vat\_amount, difference\_reason, received\_by, received\_at & N-1 branches, suppliers, users (received\_by); 1-N imported\_items \\ \rowsep
+  imported\_items & imported\_item\_id, branch\_id, receipt\_id, item\_id, supplier\_id, serial\_no (ว่างได้สำหรับสินค้าที่ไม่ติดตามรายชิ้น), quantity, status, cost\_price, net\_cost\_price, vat\_rate\_id, warranty\_start\_at, warranty\_end\_at, received\_at & N-1 branches, goods\_receipts, items, suppliers, vat\_rates; 1-N sold\_items, claims \\ \rowsep
+  sales & sale\_id, branch\_id, sale\_no, status, customer\_name, customer\_phone, subtotal, discount\_total, total, sold\_by, created\_at, closed\_at & บิลขาย 1 ใบ; N-1 branches, users (sold\_by); 1-N sold\_items, sale\_payments, discount\_approvals; 1-1 tax\_invoices \\ \rowsep
+  sold\_items & sold\_item\_id, sale\_id, imported\_item\_id, quantity, unit\_price, discount, net\_profit & N-1 sales, imported\_items \\ \rowsep
+  discount\_approvals & discount\_approval\_id, sale\_id, discount\_amount, status, reason, requested\_by, requested\_at, approved\_by, decided\_at & N-1 sales, users (requested\_by, approved\_by) \\ \rowsep
+  tax\_invoices & tax\_invoice\_id, branch\_id, sale\_id, invoice\_no, customer\_name, customer\_tax\_id, customer\_address, amount\_before\_vat, vat\_amount, issued\_by, issued\_at, is\_voided, void\_reason & N-1 branches, users (issued\_by); 1-1 sales \\ \rowsep
+  payment\_channels & payment\_channel\_id, code, name, is\_active & ช่องทางชำระ เช่น เงินสด โอน PromptPay บัตร ผ่อนบัตร ไฟแนนซ์; 1-N sale\_payments \\ \rowsep
+  sale\_payments & sale\_payment\_id, sale\_id, payment\_channel\_id, amount, reference\_no (เลขที่สัญญาไฟแนนซ์หรือเลขอ้างอิงบัตร), installment\_months, finance\_settled\_at, promptpay\_payload, received\_by, paid\_at & N-1 sales, payment\_channels, users (received\_by) \\ \rowsep
+  daily\_closings & daily\_closing\_id, branch\_id, business\_date, expected\_amount, counted\_amount, difference, reason, closed\_by, closed\_at & N-1 branches, users (closed\_by) \\ \rowsep
+  contacts & contact\_id, contact\_channel\_type, contact\_channel & 1-N claims \\ \rowsep
+  addresses & address\_id, full\_name, phone\_number, address\_line1-2, sub\_district, district, province, postal\_code, country & 1-N claims \\ \rowsep
+  claims & claim\_id, claim\_no, branch\_id, imported\_item\_id, supplier\_id, contact\_id, address\_id, damage\_detail, status, received\_at, sent\_at, tracking\_no, expected\_return\_at, replacement\_item\_id, closed\_at, created\_by & N-1 branches, imported\_items (เครื่องที่ claim และเครื่องทดแทน), suppliers, contacts, addresses, users (created\_by) \\ \rowsep
+  users & user\_id, branch\_id, username (ไม่ซ้ำ), password\_hash, title, first\_name, last\_name, is\_active, failed\_login\_count, locked\_until, last\_login\_at, joined\_at, updated\_at & N-1 branches (Owner ไม่มีสาขา); N-M roles (ผ่าน user\_roles) \\ \rowsep
+  roles & role\_id, role\_name & N-M users (ผ่าน user\_roles); N-M permissions (ผ่าน role\_permissions) \\ \rowsep
+  user\_roles & user\_id, role\_id (primary key คู่) & N-1 users, roles \\ \rowsep
+  permissions & permission\_id, permission\_name & N-M roles (ผ่าน role\_permissions) \\ \rowsep
+  role\_permissions & role\_id, permission\_id (primary key คู่) & N-1 roles, permissions \\ \rowsep
+  audit\_logs & audit\_log\_id, branch\_id, performed\_by, action, entity, entity\_id, before\_value, after\_value, created\_at & N-1 branches, users (performed\_by); เพิ่มได้อย่างเดียว แก้หรือลบไม่ได้ \\
 \end{xltabular}
+
+\paragraph{ค่าของฟิลด์ status}
+\begin{itemize}
+  \item \code{imported\_items.status}: พร้อมขาย, ขายแล้ว, รับ claim, ส่ง supplier, เปลี่ยนเครื่องแล้ว
+        ตามหัวข้อ~\ref{sec:device-status}
+  \item \code{goods\_receipts.status}: รอใบกำกับภาษี, บันทึกแล้ว (US-07)
+  \item \code{sales.status}: ร่าง, ปิดแล้ว, ยกเลิก
+  \item \code{claims.status}: รับเรื่อง, ส่ง supplier, ปิดแล้ว (US-14, US-15)
+\end{itemize}
+ชื่อตารางทั้งหมดเป็นพหูพจน์และ snake\_case
+
+\paragraph{รองรับธุรกิจอื่น}
+ตารางสินค้าใช้ชื่อกลางที่ไม่ผูกกับโทรศัพท์ เพื่อนำไปใช้กับร้านประเภทอื่นได้
+\begin{itemize}
+  \item \code{items.serial\_type}: วิธีติดตามสินค้ารายชิ้น เช่น \code{imei} (โทรศัพท์),
+        \code{serial} (เลขเครื่องของสินค้าอื่น) หรือ \code{none} (นับเป็นจำนวน เช่น อุปกรณ์เสริม)
+  \item \code{imported\_items.serial\_no}: เลขประจำชิ้นตาม \code{serial\_type}
+        สำหรับร้านนี้คือ IMEI
+  \item \code{items.attributes}: คุณสมบัติที่ต่างกันตามประเภทสินค้า เช่น ความจุและสีของโทรศัพท์
+\end{itemize}
+
 
 \subsection{API (สรุป)}
 ทุก endpoint ยกเว้น \code{/health} และ \code{/auth/login} ต้องส่ง JWT
@@ -85,33 +108,36 @@
   POST & \code{/users} & สร้างบัญชี manager หรือ branch\_staff (US-05, US-06) & Owner, manager \\
   PATCH & \code{/users/:id} & แก้ไขหรือปิดบัญชี (US-05, US-06) & Owner, manager \\
   \multicolumn{4}{l}{\textit{รับสินค้าและ stock}} \\
+  GET & \code{/items} & ข้อมูลหลักของสินค้า (ขอบเขตข้อ 1.2) & ทุกบทบาท \\
+  POST & \code{/items} & เพิ่มรุ่นสินค้า ราคาขาย บาร์โค้ด ระยะประกัน & Owner \\
+  PATCH & \code{/items/:id} & แก้ไขหรือปิดการขายรุ่นสินค้า & Owner \\
   GET & \code{/suppliers} & รายการ supplier สำหรับเลือกตอนรับสินค้า & ทุกบทบาท \\
+  POST & \code{/suppliers} & เพิ่ม supplier & Owner, manager \\
+  PATCH & \code{/suppliers/:id} & แก้ไขหรือปิด supplier & Owner, manager \\
   POST & \code{/receipts} & เปิดใบรับสินค้า (US-07) & branch\_staff \\
   POST & \code{/receipts/:id/items} & สแกน IMEI หรือบาร์โค้ดเข้าใบรับ (US-07) & branch\_staff \\
   PUT & \code{/receipts/:id/tax-invoice} & บันทึกใบกำกับภาษีซื้อ (US-07) & branch\_staff \\
-  POST & \code{/receipts/:id/approve} & ยืนยันใบรับสินค้า (US-08) & manager \\
-  POST & \code{/receipts/:id/reject} & ตีกลับพร้อมเหตุผล (US-08) & manager \\
-  GET & \code{/stock} & stock แยกตามรุ่น สาขา สถานะ (US-20) & Owner, manager \\
-  GET & \code{/devices/:imei} & สถานะและประวัติของเครื่อง (US-20) & ทุกบทบาท \\
+  GET & \code{/stock} & stock แยกตามรุ่น สาขา สถานะ (US-08) & Owner, manager \\
+  GET & \code{/devices/:serial\_no} & สถานะและประวัติของเครื่องจาก IMEI (US-08) & ทุกบทบาท \\
   \multicolumn{4}{l}{\textit{ขายและรับชำระเงิน}} \\
   POST & \code{/sales} & เปิดบิลขาย (US-09) & branch\_staff \\
   POST & \code{/sales/:id/items} & สแกนสินค้าเข้าบิล (US-09) & branch\_staff \\
-  POST & \code{/sales/:id/discount} & อนุมัติส่วนลดเกินวงเงิน (US-10) & manager \\
+  POST & \code{/sales/:id/discount-requests} & ขอส่วนลดที่เกินวงเงิน (US-10) & branch\_staff \\
+  POST & \code{/discount-requests/:id/approve} & อนุมัติส่วนลด (US-10) & manager \\
+  POST & \code{/discount-requests/:id/reject} & ปฏิเสธส่วนลดพร้อมเหตุผล (US-10) & manager \\
+  POST & \code{/sales/:id/promptpay-qr} & สร้าง QR PromptPay ที่มียอดเงิน (US-11) & branch\_staff \\
   POST & \code{/sales/:id/payments} & รับชำระ แบ่งได้หลายช่องทาง (US-11) & branch\_staff \\
   POST & \code{/sales/:id/close} & ปิดบิล (US-09, US-11) & branch\_staff \\
   POST & \code{/daily-closings} & ปิดยอดเงินประจำวัน (US-12) & manager \\
   \multicolumn{4}{l}{\textit{ผ่อนชำระ}} \\
-  POST & \code{/loans} & สร้างสัญญาผ่อนกับร้านและตารางงวด (US-18) & branch\_staff \\
-  POST & \code{/loans/:id/payments} & รับค่างวด (US-19) & branch\_staff \\
-  POST & \code{/loans/:id/payoff} & ปิดสัญญาก่อนกำหนด (US-19) & branch\_staff \\
-  GET & \code{/loans/overdue} & รายงานลูกค้าค้างชำระ (US-19) & manager \\
+  POST & \code{/sale-payments/:id/finance-settled} & บันทึกว่าบริษัทไฟแนนซ์โอนเงินให้ร้านแล้ว (US-13) & manager \\
   \multicolumn{4}{l}{\textit{Claim}} \\
-  POST & \code{/claims} & เปิดใบ claim หลังตรวจประกัน (US-13) & branch\_staff \\
-  GET & \code{/claims} & ค้นหาใบ claim (US-13) & branch\_staff \\
-  PATCH & \code{/claims/:id} & ส่ง supplier รับคืน หรือปิดใบ claim (US-14) & branch\_staff \\
+  POST & \code{/claims} & เปิดใบ claim หลังตรวจประกัน (US-14) & branch\_staff \\
+  GET & \code{/claims} & ค้นหาใบ claim (US-14) & branch\_staff \\
+  PATCH & \code{/claims/:id} & ส่ง supplier รับคืน หรือปิดใบ claim (US-15) & branch\_staff \\
   \multicolumn{4}{l}{\textit{ภาษีและประวัติ}} \\
-  POST & \code{/tax-invoices} & ออกใบกำกับภาษีจากบิล (US-15) & branch\_staff \\
-  POST & \code{/tax-invoices/:id/void} & ยกเลิกใบกำกับภาษีพร้อมเหตุผล (US-15) & branch\_staff \\
-  GET & \code{/reports/vat} & รายงานภาษีซื้อขายรายเดือนและ export (US-16) & Owner \\
-  GET & \code{/audit-logs} & ค้นหาประวัติการทำรายการ (US-17) & Owner \\
+  POST & \code{/tax-invoices} & ออกใบกำกับภาษีจากบิล (US-16) & branch\_staff \\
+  POST & \code{/tax-invoices/:id/void} & ยกเลิกใบกำกับภาษีพร้อมเหตุผล (US-16) & branch\_staff \\
+  GET & \code{/reports/vat} & รายงานภาษีซื้อขายรายเดือนและ export (US-17) & Owner \\
+  GET & \code{/audit-logs} & ค้นหาประวัติการทำรายการ (US-18) & Owner \\
 \end{xltabular}

@@ -3,10 +3,10 @@
   \toprule
   \textbf{ประเภท} & \textbf{เครื่องมือ} & \textbf{ขอบเขต} \\
   \midrule
-  Unit test & \ph{...} & \ph{...} \\
-  Integration test & \ph{รันใน docker compose} & \ph{...} \\
-  E2E test & \ph{Playwright} & \ph{...} \\
-  Load test & \ph{k6} & อ้างอิง NFR-001, NFR-004 \\
+  Unit test & \code{bun test} & การคำนวณ VAT ส่วนลด เงินทอน การเปลี่ยนสถานะเครื่อง (หัวข้อ~\ref{sec:device-status}) และ payload ของ QR PromptPay \\ \rowsep
+  Integration test & \code{bun test} + PostgreSQL ใน docker compose & API ทุก endpoint รวมการตรวจสิทธิ์ตามบทบาทและการห้ามเข้าถึงข้อมูลสาขาอื่น \\ \rowsep
+  E2E test & Playwright & เส้นทางหลัก: รับสินค้า (US-07), ขายและรับชำระหลายช่องทาง (US-09, US-11), ออกใบกำกับภาษี (US-16), ปิดยอดประจำวัน (US-12) \\ \rowsep
+  Load test & \ph{k6} & อ้างอิง NFR-001, NFR-004 \\ \rowsep
+  UAT & ทดสอบกับพนักงานจริง & ทดลองใช้คู่กับสมุดที่ \ph{1 สาขา} \ph{2 สัปดาห์} เทียบยอดทุกวันก่อนเลิกใช้สมุด \\
   \bottomrule
 \end{tabularx}
-
