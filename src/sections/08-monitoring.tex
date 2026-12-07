@@ -1,7 +1,11 @@
 \section{Monitoring, Logging และ Backup}
 \begin{itemize}
-  \item \textbf{Logging:} \ph{เช่น stdout ส่งไป Loki / CloudWatch}
-  \item \textbf{Metrics \& Alert:} \ph{Prometheus + Grafana / Uptime Kuma}
-  \item \textbf{Backup:} \ph{pg\_dump ทุกวัน เก็บ 14 วัน} และทดสอบ restore \ph{ทุกเดือน}
+  \item \textbf{Logging:} ทุก service เขียน log ออก stdout เป็น JSON และไม่ log รหัสผ่าน token หรือข้อมูลส่วนบุคคลของลูกค้า
+        เก็บ log ย้อนหลัง \ph{14 วัน} ด้วย \ph{Docker log rotation หรือ Loki}
+  \item \textbf{Uptime \& Alert:} ตรวจ \code{GET /health} ทุก \ph{1 นาที} ด้วย \ph{Uptime Kuma}
+        ระบบล่มเกิน \ph{3 นาที} ในเวลาเปิดร้านให้แจ้งเตือนทีมผ่าน \ph{LINE หรือ Discord}
+  \item \textbf{Backup:} service \code{backup} รัน \code{pg\_dump} ทุกวันตอน \ph{02:00} เก็บ \ph{30 วัน}
+        และคัดลอกไปเก็บนอกเครื่อง \ph{object storage} ทดสอบ restore \ph{ทุกเดือน} (NFR-008)
+  \item \textbf{ข้อมูลธุรกิจที่ต้องเฝ้าดู:} สาขาที่ยังไม่ปิดยอดของเมื่อวาน (US-12)
+        และใบรับสินค้าที่ ``รอใบกำกับภาษี'' นานเกิน \ph{7 วัน} (US-07)
 \end{itemize}
-

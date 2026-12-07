@@ -5,7 +5,6 @@
   % ----- สถานะ -----
   \node[startdot]                     (in)    at (0, 0)       {};
   \node[state]                        (ready) at (0, -1.7)    {\textbf{พร้อมขาย}\\[-1pt]\scriptsize อยู่ใน stock ของสาขา};
-  \node[state=dgWait]                 (inst)  at (-4.6, -3.9) {\textbf{ผ่อนอยู่}\\[-1pt]\scriptsize ลูกค้ายังผ่อนกับร้านไม่ครบ};
   \node[state=dgGood]                 (sold)  at (0, -6.1)    {\textbf{ขายแล้ว}\\[-1pt]\scriptsize อยู่กับลูกค้า นับประกัน};
   \node[state=dgWait]                 (claim) at (6.2, -6.1)  {\textbf{รับ claim}\\[-1pt]\scriptsize เครื่องอยู่ที่ร้าน};
   \node[state=dgWait]                 (supp)  at (6.2, -8.8)  {\textbf{ส่ง supplier}\\[-1pt]\scriptsize รอผลจาก supplier};
@@ -17,8 +16,6 @@
   \draw[->] (in) -- node[edgelab, right=2pt]{รับสินค้าจาก supplier \usref{US-07}} (ready);
   \draw[->] (ready) -- node[edgelab, right=3pt, align=left]
             {ขายและรับเงินครบ\\หรือผ่อนบัตร / ไฟแนนซ์\\\usref{US-09, US-18}} (sold);
-  \draw[->] (ready.west) -| node[edgelab, pos=0.3, above=2pt]{ผ่อนกับร้าน \usref{US-18}} (inst.north);
-  \draw[->] (inst.south) |- node[edgelab, pos=0.7, below=2pt]{จ่ายครบทุกงวด \usref{US-19}} (sold.west);
   \draw[->] (sold) -- node[edgelab, above=2pt]{เปิด claim}
                       node[edgelab, below=2pt]{\usref{US-13}} (claim);
   \draw[->] (claim) -- node[edgelab, right=3pt, align=left]{ส่งเครื่องไป\\\usref{US-14}} (supp);

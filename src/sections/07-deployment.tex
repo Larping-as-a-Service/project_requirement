@@ -3,10 +3,10 @@
   \toprule
   \textbf{ขั้นตอน} & \textbf{เครื่องมือ} & \textbf{รายละเอียด} \\
   \midrule
-  Lint \& Test & \ph{GitHub Actions} & รันทุก Pull Request \\
-  Build image & \code{docker build} & tag ด้วย git SHA และ semver \\
-  Push image & \ph{GHCR / Docker Hub / ECR} & \ph{registry/org/app:tag} \\
-  Deploy & \ph{Compose บน VM / Kubernetes / Cloud Run} & \ph{...} \\
-  Rollback & deploy image tag ก่อนหน้า & ภายใน \ph{10} นาที \\
+  Lint \& Test & GitHub Actions & รันทุก Pull Request: lint, type check, unit test และ integration test กับ PostgreSQL ใน container ต้องผ่านก่อน merge \\ \rowsep
+  Build image & \code{docker build} & เมื่อ merge เข้า \code{main} build image แล้ว tag ด้วย git SHA และ semver เมื่อออกเวอร์ชัน \\ \rowsep
+  Push image & \ph{GHCR} & \ph{ghcr.io/larping-as-a-service/bing:tag} \\ \rowsep
+  Deploy & Docker Compose บน VM \ph{ผู้ให้บริการ} & ดึง image tag ใหม่ แล้ว \code{docker compose up -d} รัน migration ของ Drizzle ก่อนเริ่ม \code{app} และ deploy นอกเวลาเปิดร้าน (NFR-002) \\ \rowsep
+  Rollback & deploy image tag ก่อนหน้า & ภายใน \ph{10} นาที migration ต้องเขียนให้ย้อนกลับได้ หรือเพิ่มคอลัมน์โดยไม่ลบของเดิม \\
   \bottomrule
 \end{tabularx}

@@ -1,4 +1,4 @@
-% Flowchart แบ่ง lane: รับสินค้าจาก supplier (US-07) และตรวจใบรับสินค้า (US-08)
+% Flowchart: รับสินค้าจาก supplier (US-07)
 \begin{tikzpicture}[dg, node distance=7mm and 9mm]
   \node[state=dgGood, text width=3cm]     (start) {ของจาก \mbox{supplier}\\มาถึงสาขา};
   \node[proc, below=of start]             (open)  {เลือก supplier\\เปิดใบรับสินค้า};
@@ -10,8 +10,7 @@
   \node[proc, below=9mm of inv]           (key)   {กรอกเลขที่ วันที่ VAT\\แนบรูปใบกำกับ\\\scriptsize AC2};
   \node[decide, below=9mm of key]         (match) {ยอดตรงกับ\\ใบกำกับ?};
   \node[proc=dgBad, left=of match, text width=2.6cm] (reason) {กรอกเหตุผล\\ส่วนต่าง \scriptsize AC3};
-  \node[decide] (chk) at ($(rej.east |- match)+(2.9,0)$)   {manager\\ตรวจผ่าน?};
-  \node[state=dgGood, below=9mm of chk, text width=2.8cm] (done) {พร้อมขาย\\ลงเจ้าหนี้และภาษีซื้อ};
+  \node[state=dgGood, below=9mm of match, text width=3cm] (done) {เครื่องเป็น ``พร้อมขาย''\\นับเป็นภาษีซื้อของเดือน};
 
   \draw[->] (start) -- (open);
   \draw[->] (open) -- (scan);
@@ -24,16 +23,11 @@
   \draw[->, dashed] (wait) |- node[edgelab, pos=0.3, left]{ได้ใบกำกับแล้ว} (key);
   \draw[->] (key) -- (match);
   \draw[->] (match) -- node[edgelab]{ไม่} (reason);
-  \coordinate (join) at ($(match.east)!0.45!(chk.west)$);
-  \draw (reason.south) -- ++(0,-0.9) -| (join);
-  \draw[->] (match) -- node[edgelab]{ตรง} (chk);
-  \draw[->] (chk) -- node[edgelab, right]{ผ่าน} (done);
-  \draw[->] (chk.north) |- node[edgelab, pos=0.25, right]{ตีกลับ\\(US-08)} (scan.east);
+  \draw[->] (reason) |- (done);
+  \draw[->] (match) -- node[edgelab, right]{ตรง} (done);
 
   \begin{scope}[on background layer]
-    \node[lane, fit=(start)(wait)(rej)(reason)(match)(key),
+    \node[lane, fit=(start)(wait)(rej)(reason)(match)(key)(done),
           label={[font=\bfseries]above:branch\_staff (US-07)}] {};
-    \node[lane, fill=blue!3, fit=(chk)(done),
-          label={[font=\bfseries]above:manager (US-08)}] {};
   \end{scope}
 \end{tikzpicture}

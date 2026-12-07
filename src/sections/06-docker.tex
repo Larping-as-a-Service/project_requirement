@@ -20,9 +20,13 @@
   \endhead
   \code{app} & build จาก \code{./Dockerfile} & \code{8080:8080} & -- & \code{db} \\
   \code{db} & \code{postgres:17-alpine} & \code{5432:5432} (dev เท่านั้น) & \code{db\_data} & -- \\
-  \ph{service อื่น} & \ph{...} & \ph{...} & \ph{...} & \ph{...} \\
+  \code{backup} & \code{postgres:17-alpine} รัน \code{pg\_dump} ตามเวลา & -- & \code{backup\_data} & \code{db} \\
   \bottomrule
 \end{longtable}
+
+Frontend build เป็นไฟล์ static แล้วให้ \code{app} เสิร์ฟจาก path \code{/} ส่วน API อยู่ใต้ \code{/api}
+จึงไม่มี service แยกสำหรับ frontend \ph{ทีมยืนยัน ถ้าแยกให้เพิ่ม service \code{web}}
+HTTPS ทำที่ reverse proxy หน้า \code{app} บนเครื่อง production \ph{เช่น Caddy}
 
 \subsection{Environment Variables}
 ค่าตัวอย่างอยู่ใน \code{.env.example} ส่วนไฟล์ \code{.env} จริงห้าม commit
@@ -38,7 +42,11 @@
   \code{POSTGRES\_USER} & ใช่ & \code{app} & ผู้ใช้ database \\
   \code{POSTGRES\_PASSWORD} & ใช่ & -- & รหัสผ่าน database (secret) \\
   \code{POSTGRES\_DB} & ใช่ & \code{app} & ชื่อ database \\
-  \ph{ตัวแปรอื่น} & \ph{...} & \ph{...} & \ph{...} \\
+  \code{JWT\_SECRET} & ใช่ & -- & กุญแจเซ็น JWT (secret) \\
+  \code{JWT\_EXPIRES\_IN} & ไม่ & \code{8h} & อายุของ JWT (NFR-003) \\
+  \code{TZ} & ใช่ & \code{Asia/Bangkok} & เขตเวลา ใช้ตัดวันของการปิดยอดและรายงานภาษี \\
+  \code{PROMPTPAY\_ID} & ใช่ & -- & เบอร์โทรหรือเลขผู้เสียภาษีที่ผูก PromptPay ใช้สร้าง QR (US-11) \\
+  \code{BACKUP\_RETENTION\_DAYS} & ไม่ & \code{30} & จำนวนวันที่เก็บไฟล์ backup (NFR-008) \\
   \bottomrule
 \end{longtable}
 
