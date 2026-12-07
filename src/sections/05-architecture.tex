@@ -13,28 +13,105 @@
   \toprule
   \textbf{ส่วน} & \textbf{เทคโนโลยี} & \textbf{เวอร์ชัน} \\
   \midrule
-  Frontend & TypeScript / Tailwind CSS & \ph{...} \\
-  Backend & TypeScript / Bun / Elysia / Drizzle & \ph{...} \\
-  Database & PostgreSQL & \ph{16} \\
+  Frontend & TypeScript / Tailwind CSS & TypeScript $\geq$ 6.0, Tailwind CSS $\geq$ 4.1 \\
+  Backend & TypeScript / Bun / Elysia / Drizzle & Bun $\geq$ 1.3, Elysia $\geq$ 1.4, Drizzle ORM $\geq$ 0.44 \\
+  Database & PostgreSQL & PostgreSQL $\geq$ 17 \\
   Container & Docker / Docker Compose & Docker $\geq$ 24, Compose v2 \\
   \bottomrule
 \end{tabularx}
 
 \subsection{โมเดลข้อมูลหลัก}
-\begin{tabularx}{\linewidth}{L{3cm} X L{4cm}}
+\begin{xltabular}{\linewidth}{L{3.8cm} X L{4cm}}
   \toprule
   \textbf{Entity} & \textbf{ฟิลด์สำคัญ} & \textbf{ความสัมพันธ์} \\
   \midrule
-  \ph{User} & \ph{id, email, role, created\_at} & \ph{1-N Order} \\
+  \endfirsthead
+  \toprule
+  \textbf{Entity} & \textbf{ฟิลด์สำคัญ} & \textbf{ความสัมพันธ์} \\
+  \midrule
+  \endhead
   \bottomrule
-\end{tabularx}
+  \endlastfoot
+  branches & branch\_id, name, schema\_id & Organization; 1-N users, goods\_receipts, imported\_items, sold\_items, tax\_invoices, daily\_closings \\ \rowsep
+  items & item\_id, name, created\_at, updated\_at & 1-N imported\_items \\ \rowsep
+  vat & vat\_id, vat\_type, obtain & 1-N imported\_items \\ \rowsep
+  supplyers & supplyer\_id, company, created\_at, updated\_at & 1-N imported\_items, 1-N claim \\ \rowsep
+  goods\_receipts & receipt\_id, branch\_id, status, tax\_invoice\_no, tax\_invoice\_date, amount\_before\_vat, vat\_amount, reject\_reason, received\_at, approved\_at & N-1 branches, supplyers, users (received\_by, approved\_by); 1-N imported\_items \\ \rowsep
+  imported\_items & imported\_item\_id, branch\_id, receipt\_id, identical\_id, obtained\_price, net\_obtained\_price, is\_sold, has\_guarantee, active\_guarantee\_at, is\_activated\_guarantee, obtained\_at & N-1 branches, goods\_receipts, items, vat, supplyers (obtained\_from), users (obtained\_by) \\ \rowsep
+  sold\_items & sold\_item\_id, branch\_id, tax\_invoice\_id, identical\_id, sold\_item\_price, discount, net\_profit, sold\_at & N-1 branches, imported\_items, payment\_channels, tax\_invoices, users (sold\_by); 1-N discount\_approvals \\ \rowsep
+  discount\_approvals & discount\_approval\_id, sold\_item\_id, discount\_amount, status, reason, requested\_at, decided\_at & N-1 sold\_items, users (requested\_by, approved\_by) \\ \rowsep
+  tax\_invoices & tax\_invoice\_id, branch\_id, invoice\_no, customer\_name, customer\_tax\_id, customer\_address, amount\_before\_vat, vat\_amount, issued\_at, is\_voided, void\_reason & N-1 branches, users (issued\_by); 1-N sold\_items \\ \rowsep
+  payment\_channels & payment\_channel\_id, payment\_channel, paid, created\_at, updated\_at & 1-N sold\_items, loan\_statement \\ \rowsep
+  daily\_closings & daily\_closing\_id, branch\_id, business\_date, expected\_amount, counted\_amount, difference, reason, closed\_at & N-1 branches, users (closed\_by) \\ \rowsep
+  loan\_items & loan\_item\_id, full\_price, start\_at, end\_at, payment\_amount\_per\_payment\_cycle, payment\_cycle & N-1 imported\_items, contacts/addresses (ลูกค้า, พยาน), users (provider\_by); 1-N loan\_statement \\ \rowsep
+  loan\_statement & payment\_id, paid, paid\_type, paid\_at, obtained\_by & N-1 loan\_items, payment\_channels \\ \rowsep
+  contacts & contact\_id, contact\_channel\_type, contact\_channel & 1-N loan\_items, claim \\ \rowsep
+  addresses & address\_id, full\_name, phone\_number, address\_line1-2, sub\_district, district, province, postal\_code, country & 1-N loan\_items, claim \\ \rowsep
+  claim & claim\_id, damage\_detail, obtained\_at, expected\_receipt & N-1 contacts, addresses, supplyers \\ \rowsep
+  users & user\_id, branch\_id, title, first\_name, last\_name, salary, is\_active, joined\_at, updated\_at & N-1 branches (Owner ไม่มีสาขา); N-M roles (ผ่าน user\_roles) \\ \rowsep
+  roles & role\_id, role\_name & N-1 permissions; N-M users \\ \rowsep
+  user\_roles & id, user\_id, role\_id & N-1 users, roles \\ \rowsep
+  permissions & permission\_id, permission\_name, is\_allow & 1-N roles \\ \rowsep
+  audit\_logs & audit\_log\_id, branch\_id, action, entity, entity\_id, before\_value, after\_value, created\_at & N-1 branches, users (performed\_by); เพิ่มได้อย่างเดียว แก้หรือลบไม่ได้ \\
+\end{xltabular}
 
 \subsection{API (สรุป)}
-\begin{tabularx}{\linewidth}{L{1.6cm} L{3.4cm} X L{2cm}}
+ทุก endpoint ยกเว้น \code{/health} และ \code{/auth/login} ต้องส่ง JWT
+และ manager กับ branch\_staff ใช้ได้เฉพาะข้อมูลสาขาของตัวเอง
+
+\begin{xltabular}{\linewidth}{L{1.5cm} L{5.8cm} X L{2.3cm}}
   \toprule
-  \textbf{Method} & \textbf{Endpoint} & \textbf{คำอธิบาย} & \textbf{Auth} \\
+  \textbf{Method} & \textbf{Endpoint} & \textbf{คำอธิบาย} & \textbf{สิทธิ์} \\
   \midrule
-  GET & \code{/health} & Health check (ใช้กับ Docker healthcheck) & ไม่ต้อง \\
-  \ph{POST} & \ph{...} & \ph{...} & \ph{JWT} \\
+  \endfirsthead
+  \toprule
+  \textbf{Method} & \textbf{Endpoint} & \textbf{คำอธิบาย} & \textbf{สิทธิ์} \\
+  \midrule
+  \endhead
   \bottomrule
-\end{tabularx}
+  \endlastfoot
+  \multicolumn{4}{l}{\textit{ทั่วไป}} \\
+  GET & \code{/health} & Health check (ใช้กับ Docker healthcheck) & ไม่ต้อง \\
+  \multicolumn{4}{l}{\textit{Authentication}} \\
+  POST & \code{/auth/login} & เข้าสู่ระบบ ได้ JWT (US-01) & ไม่ต้อง \\
+  POST & \code{/auth/logout} & ออกจากระบบ (US-02) & ทุกบทบาท \\
+  GET & \code{/me} & ข้อมูลผู้ใช้ บทบาท และสาขาของตัวเอง & ทุกบทบาท \\
+  \multicolumn{4}{l}{\textit{สาขาและพนักงาน}} \\
+  GET & \code{/branches} & รายการสาขา (US-03) & Owner \\
+  POST & \code{/branches} & สร้างสาขา (US-03) & Owner \\
+  PATCH & \code{/branches/:id} & แก้ไขหรือปิดสาขา (US-03) & Owner \\
+  GET & \code{/dashboard} & ยอดขาย ยอดเงินตามช่องทาง กำไร (US-04) & Owner \\
+  GET & \code{/users} & รายการบัญชีผู้ใช้ (US-05, US-06) & Owner, manager \\
+  POST & \code{/users} & สร้างบัญชี manager หรือ branch\_staff (US-05, US-06) & Owner, manager \\
+  PATCH & \code{/users/:id} & แก้ไขหรือปิดบัญชี (US-05, US-06) & Owner, manager \\
+  \multicolumn{4}{l}{\textit{รับสินค้าและ stock}} \\
+  GET & \code{/suppliers} & รายการ supplier สำหรับเลือกตอนรับสินค้า & ทุกบทบาท \\
+  POST & \code{/receipts} & เปิดใบรับสินค้า (US-07) & branch\_staff \\
+  POST & \code{/receipts/:id/items} & สแกน IMEI หรือบาร์โค้ดเข้าใบรับ (US-07) & branch\_staff \\
+  PUT & \code{/receipts/:id/tax-invoice} & บันทึกใบกำกับภาษีซื้อ (US-07) & branch\_staff \\
+  POST & \code{/receipts/:id/approve} & ยืนยันใบรับสินค้า (US-08) & manager \\
+  POST & \code{/receipts/:id/reject} & ตีกลับพร้อมเหตุผล (US-08) & manager \\
+  GET & \code{/stock} & stock แยกตามรุ่น สาขา สถานะ (US-20) & Owner, manager \\
+  GET & \code{/devices/:imei} & สถานะและประวัติของเครื่อง (US-20) & ทุกบทบาท \\
+  \multicolumn{4}{l}{\textit{ขายและรับชำระเงิน}} \\
+  POST & \code{/sales} & เปิดบิลขาย (US-09) & branch\_staff \\
+  POST & \code{/sales/:id/items} & สแกนสินค้าเข้าบิล (US-09) & branch\_staff \\
+  POST & \code{/sales/:id/discount} & อนุมัติส่วนลดเกินวงเงิน (US-10) & manager \\
+  POST & \code{/sales/:id/payments} & รับชำระ แบ่งได้หลายช่องทาง (US-11) & branch\_staff \\
+  POST & \code{/sales/:id/close} & ปิดบิล (US-09, US-11) & branch\_staff \\
+  POST & \code{/daily-closings} & ปิดยอดเงินประจำวัน (US-12) & manager \\
+  \multicolumn{4}{l}{\textit{ผ่อนชำระ}} \\
+  POST & \code{/loans} & สร้างสัญญาผ่อนกับร้านและตารางงวด (US-18) & branch\_staff \\
+  POST & \code{/loans/:id/payments} & รับค่างวด (US-19) & branch\_staff \\
+  POST & \code{/loans/:id/payoff} & ปิดสัญญาก่อนกำหนด (US-19) & branch\_staff \\
+  GET & \code{/loans/overdue} & รายงานลูกค้าค้างชำระ (US-19) & manager \\
+  \multicolumn{4}{l}{\textit{Claim}} \\
+  POST & \code{/claims} & เปิดใบ claim หลังตรวจประกัน (US-13) & branch\_staff \\
+  GET & \code{/claims} & ค้นหาใบ claim (US-13) & branch\_staff \\
+  PATCH & \code{/claims/:id} & ส่ง supplier รับคืน หรือปิดใบ claim (US-14) & branch\_staff \\
+  \multicolumn{4}{l}{\textit{ภาษีและประวัติ}} \\
+  POST & \code{/tax-invoices} & ออกใบกำกับภาษีจากบิล (US-15) & branch\_staff \\
+  POST & \code{/tax-invoices/:id/void} & ยกเลิกใบกำกับภาษีพร้อมเหตุผล (US-15) & branch\_staff \\
+  GET & \code{/reports/vat} & รายงานภาษีซื้อขายรายเดือนและ export (US-16) & Owner \\
+  GET & \code{/audit-logs} & ค้นหาประวัติการทำรายการ (US-17) & Owner \\
+\end{xltabular}
