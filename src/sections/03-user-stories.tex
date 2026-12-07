@@ -155,9 +155,16 @@
 
 ระบบนี้ครอบคลุมสินค้าตั้งแต่รับเข้า stock ดูและค้นหา stock จนถึงขายออก
 
-\paragraph{รับสินค้าจาก supplier}
+\usgroup{รับสินค้าจาก supplier}
 
-ขั้นตอนทั้งหมดของการรับสินค้าดูได้จาก\textbf{รูปที่~\ref{fig:receive-flow}} (หน้า~\pageref{fig:receive-flow})
+ขั้นตอนทั้งหมดของการรับสินค้าดูได้จาก\textbf{รูปที่~\ref{fig:receive-flow}} ด้านล่าง
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{\input{figures/receive-flow}}
+  \caption{ขั้นตอนรับสินค้าจาก supplier (US-07)}
+  \label{fig:receive-flow}
+\end{figure}
 
 \begin{userstory}{US-07}{รับสินค้าเข้า stock ด้วยการสแกน IMEI}{branch\_staff}{Must}
   \story{branch\_staff}
@@ -188,14 +195,8 @@
   \end{acceptance}
 \end{userstory}
 
-\begin{figure}[tbp]
-  \centering
-  \resizebox{!}{0.72\textheight}{\input{figures/receive-flow}}
-  \caption{ขั้นตอนรับสินค้าจาก supplier (US-07)}
-  \label{fig:receive-flow}
-\end{figure}
 
-\paragraph{ข้อมูลสินค้าและ stock}
+\usgroup{ข้อมูลสินค้าและ stock}
 
 \begin{userstory}{US-08}{ดู stock แยกตามรุ่นและสถานะ}{Owner, manager}{Should}
   \story{Owner และ manager}
@@ -217,7 +218,7 @@
   \end{acceptance}
 \end{userstory}
 
-\paragraph{ขายสินค้า}
+\usgroup{ขายสินค้า}
 
 \begin{userstory}{US-09}{ขายสินค้าด้วยการสแกน IMEI}{branch\_staff}{Must}
   \story{branch\_staff}

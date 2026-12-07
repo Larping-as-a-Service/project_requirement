@@ -1,33 +1,37 @@
 % Flowchart: รับสินค้าจาก supplier (US-07)
-\begin{tikzpicture}[dg, node distance=7mm and 9mm]
-  \node[state=dgGood, text width=3cm]     (start) {ของจาก \mbox{supplier}\\มาถึงสาขา};
-  \node[proc, below=of start]             (open)  {เลือก supplier\\เปิดใบรับสินค้า};
-  \node[proc, below=of open]              (scan)  {สแกน IMEI\\ระบุรุ่นและราคาทุน};
-  \node[decide, below=of scan]            (dup)   {IMEI ซ้ำ?};
-  \node[proc=dgBad, right=of dup, text width=2.8cm] (rej) {ปฏิเสธ แจ้ง IMEI ซ้ำ\\\scriptsize AC6};
-  \node[decide, below=9mm of dup]         (inv)   {มีใบกำกับภาษี?};
-  \node[state=dgWait, left=of inv, text width=2.6cm] (wait) {รอใบกำกับภาษี\\\scriptsize AC4};
-  \node[proc, below=9mm of inv]           (key)   {กรอกเลขที่ วันที่ VAT\\แนบรูปใบกำกับ\\\scriptsize AC2};
-  \node[decide, below=9mm of key]         (match) {ยอดตรงกับ\\ใบกำกับ?};
-  \node[proc=dgBad, left=of match, text width=2.6cm] (reason) {กรอกเหตุผล\\ส่วนต่าง \scriptsize AC3};
-  \node[state=dgGood, below=9mm of match, text width=3cm] (done) {เครื่องเป็น ``พร้อมขาย''\\นับเป็นภาษีซื้อของเดือน};
+% วาง 2 คอลัมน์ให้รูปเตี้ยลง: ซ้าย = เปิดใบรับและสแกน, ขวา = ใบกำกับภาษีและยอดเงิน
+\begin{tikzpicture}[dg]
+  % ----- คอลัมน์ซ้าย -----
+  \node[state=dgGood, text width=3.2cm] (start) at (0, 0)     {ของจาก \mbox{supplier}\\มาถึงสาขา};
+  \node[proc]                           (open)  at (0, -1.7)  {เลือก supplier\\เปิดใบรับสินค้า};
+  \node[proc]                           (scan)  at (0, -3.4)  {สแกน IMEI\\ระบุรุ่นและราคาทุน};
+  \node[decide]                         (dup)   at (0, -5.2)  {IMEI ซ้ำ?};
+  \node[proc=dgBad, text width=2.8cm]   (rej)   at (0, -7.2)  {ปฏิเสธ แจ้ง IMEI ซ้ำ\\\scriptsize AC6};
+  % ----- คอลัมน์ขวา -----
+  \node[decide]                         (inv)   at (6.2, 0)    {มีใบกำกับภาษี?};
+  \node[state=dgWait, text width=2.6cm] (wait)  at (11.8, 0)   {รอใบกำกับภาษี\\\scriptsize AC4};
+  \node[proc]                           (key)   at (6.2, -2.3) {กรอกเลขที่ วันที่ VAT\\แนบรูปใบกำกับ\\\scriptsize AC2};
+  \node[decide]                         (match) at (6.2, -4.6) {ยอดตรงกับ\\ใบกำกับ?};
+  \node[proc=dgBad, text width=2.6cm]   (reason) at (11.8, -4.6) {กรอกเหตุผล\\ส่วนต่าง \scriptsize AC3};
+  \node[state=dgGood, text width=3.2cm] (done)  at (6.2, -7.2) {เครื่องเป็น ``พร้อมขาย''\\นับเป็นภาษีซื้อของเดือน};
 
+  % ----- เส้นเชื่อม -----
   \draw[->] (start) -- (open);
   \draw[->] (open) -- (scan);
   \draw[->] (scan) -- (dup);
-  \draw[->] (dup) -- node[edgelab]{ใช่} (rej);
-  \draw[->] (rej) |- (scan);
-  \draw[->] (dup) -- node[edgelab, right]{ไม่} (inv);
-  \draw[->] (inv) -- node[edgelab, right]{มี} (key);
-  \draw[->] (inv) -- node[edgelab]{ยังไม่มี} (wait);
-  \draw[->, dashed] (wait) |- node[edgelab, pos=0.3, left]{ได้ใบกำกับแล้ว} (key);
+  \draw[->] (dup) -- node[edgelab, right=1pt]{ใช่} (rej);
+  \draw[->] (rej.west) -- ++(-0.6, 0) |- (scan.west);
+  \draw[->] (dup.east) -- node[edgelab, above=1pt, pos=0.4]{ไม่} ++(1.4, 0) |- (inv.west);
+  \draw[->] (inv) -- node[edgelab, above=1pt]{ยังไม่มี} (wait);
+  \draw[->, dashed] (wait.south) |- node[edgelab, pos=0.25, right=1pt]{ได้ใบกำกับแล้ว} (key.east);
+  \draw[->] (inv) -- node[edgelab, right=1pt]{มี} (key);
   \draw[->] (key) -- (match);
-  \draw[->] (match) -- node[edgelab]{ไม่} (reason);
-  \draw[->] (reason) |- (done);
-  \draw[->] (match) -- node[edgelab, right]{ตรง} (done);
+  \draw[->] (match) -- node[edgelab, above=1pt]{ไม่ตรง} (reason);
+  \draw[->] (reason.south) |- (done.east);
+  \draw[->] (match) -- node[edgelab, right=1pt]{ตรง} (done);
 
   \begin{scope}[on background layer]
-    \node[lane, fit=(start)(wait)(rej)(reason)(match)(key)(done),
+    \node[lane, fit=(start)(rej)(wait)(reason)(done),
           label={[font=\bfseries]above:branch\_staff (US-07)}] {};
   \end{scope}
 \end{tikzpicture}
