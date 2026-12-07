@@ -63,7 +63,7 @@
         ตามหัวข้อ~\ref{sec:device-status}
   \item \code{goods\_receipts.status}: รอใบกำกับภาษี, บันทึกแล้ว (US-07)
   \item \code{sales.status}: ร่าง, ปิดแล้ว, ยกเลิก
-  \item \code{claims.status}: รับเรื่อง, ส่ง supplier, ปิดแล้ว (US-13, US-14)
+  \item \code{claims.status}: รับเรื่อง, ส่ง supplier, ปิดแล้ว (US-14, US-15)
 \end{itemize}
 ชื่อตารางทั้งหมดเป็นพหูพจน์และ snake\_case
 
@@ -117,8 +117,8 @@
   POST & \code{/receipts} & เปิดใบรับสินค้า (US-07) & branch\_staff \\
   POST & \code{/receipts/:id/items} & สแกน IMEI หรือบาร์โค้ดเข้าใบรับ (US-07) & branch\_staff \\
   PUT & \code{/receipts/:id/tax-invoice} & บันทึกใบกำกับภาษีซื้อ (US-07) & branch\_staff \\
-  GET & \code{/stock} & stock แยกตามรุ่น สาขา สถานะ (US-20) & Owner, manager \\
-  GET & \code{/devices/:serial\_no} & สถานะและประวัติของเครื่องจาก IMEI (US-20) & ทุกบทบาท \\
+  GET & \code{/stock} & stock แยกตามรุ่น สาขา สถานะ (US-08) & Owner, manager \\
+  GET & \code{/devices/:serial\_no} & สถานะและประวัติของเครื่องจาก IMEI (US-08) & ทุกบทบาท \\
   \multicolumn{4}{l}{\textit{ขายและรับชำระเงิน}} \\
   POST & \code{/sales} & เปิดบิลขาย (US-09) & branch\_staff \\
   POST & \code{/sales/:id/items} & สแกนสินค้าเข้าบิล (US-09) & branch\_staff \\
@@ -130,14 +130,14 @@
   POST & \code{/sales/:id/close} & ปิดบิล (US-09, US-11) & branch\_staff \\
   POST & \code{/daily-closings} & ปิดยอดเงินประจำวัน (US-12) & manager \\
   \multicolumn{4}{l}{\textit{ผ่อนชำระ}} \\
-  POST & \code{/sale-payments/:id/finance-settled} & บันทึกว่าบริษัทไฟแนนซ์โอนเงินให้ร้านแล้ว (US-18) & manager \\
+  POST & \code{/sale-payments/:id/finance-settled} & บันทึกว่าบริษัทไฟแนนซ์โอนเงินให้ร้านแล้ว (US-13) & manager \\
   \multicolumn{4}{l}{\textit{Claim}} \\
-  POST & \code{/claims} & เปิดใบ claim หลังตรวจประกัน (US-13) & branch\_staff \\
-  GET & \code{/claims} & ค้นหาใบ claim (US-13) & branch\_staff \\
-  PATCH & \code{/claims/:id} & ส่ง supplier รับคืน หรือปิดใบ claim (US-14) & branch\_staff \\
+  POST & \code{/claims} & เปิดใบ claim หลังตรวจประกัน (US-14) & branch\_staff \\
+  GET & \code{/claims} & ค้นหาใบ claim (US-14) & branch\_staff \\
+  PATCH & \code{/claims/:id} & ส่ง supplier รับคืน หรือปิดใบ claim (US-15) & branch\_staff \\
   \multicolumn{4}{l}{\textit{ภาษีและประวัติ}} \\
-  POST & \code{/tax-invoices} & ออกใบกำกับภาษีจากบิล (US-15) & branch\_staff \\
-  POST & \code{/tax-invoices/:id/void} & ยกเลิกใบกำกับภาษีพร้อมเหตุผล (US-15) & branch\_staff \\
-  GET & \code{/reports/vat} & รายงานภาษีซื้อขายรายเดือนและ export (US-16) & Owner \\
-  GET & \code{/audit-logs} & ค้นหาประวัติการทำรายการ (US-17) & Owner \\
+  POST & \code{/tax-invoices} & ออกใบกำกับภาษีจากบิล (US-16) & branch\_staff \\
+  POST & \code{/tax-invoices/:id/void} & ยกเลิกใบกำกับภาษีพร้อมเหตุผล (US-16) & branch\_staff \\
+  GET & \code{/reports/vat} & รายงานภาษีซื้อขายรายเดือนและ export (US-17) & Owner \\
+  GET & \code{/audit-logs} & ค้นหาประวัติการทำรายการ (US-18) & Owner \\
 \end{xltabular}

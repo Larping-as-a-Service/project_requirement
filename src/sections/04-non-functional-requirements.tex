@@ -2,7 +2,7 @@
 
 ค่าที่เป็น\ph{สีเทา}เป็นค่าตั้งต้นที่ทีมต้องยืนยัน
 
-\begin{longtable}{L{1.6cm} L{2.6cm} L{6.4cm} L{3.8cm}}
+\begin{xltabular}{\linewidth}{L{1.6cm} L{2.4cm} X L{3.6cm}}
   \toprule
   \textbf{รหัส} & \textbf{หมวด} & \textbf{ความต้องการ} & \textbf{วิธีวัดผล} \\
   \midrule
@@ -18,4 +18,4 @@
   NFR-009 & Usability & ใช้งานได้บน browser ของคอมพิวเตอร์และแท็บเล็ตที่เคาน์เตอร์ (จอกว้างตั้งแต่ \ph{1024 px}) ใช้เครื่องสแกนแบบ USB HID ได้โดยไม่ต้องลง driver และพนักงานใหม่ขายบิลแรกได้หลังสอน \ph{30 นาที} & ทดสอบกับพนักงานจริง \\ \rowsep
   NFR-010 & Maintainability & Test coverage ของ backend ไม่ต่ำกว่า \ph{70\%} และทุก Pull Request ต้องผ่าน lint และ test & รายงานจาก CI \\
   \bottomrule
-\end{longtable}
+\end{xltabular}

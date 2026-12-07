@@ -15,14 +15,14 @@
   % ----- การเปลี่ยนสถานะ -----
   \draw[->] (in) -- node[edgelab, right=2pt]{รับสินค้าจาก supplier \usref{US-07}} (ready);
   \draw[->] (ready) -- node[edgelab, right=3pt, align=left]
-            {ขายและรับเงินครบ\\หรือผ่อนบัตร / ไฟแนนซ์\\\usref{US-09, US-18}} (sold);
+            {ขายและรับเงินครบ\\หรือผ่อนบัตร / ไฟแนนซ์\\\usref{US-09, US-13}} (sold);
   \draw[->] (sold) -- node[edgelab, above=2pt]{เปิด claim}
-                      node[edgelab, below=2pt]{\usref{US-13}} (claim);
-  \draw[->] (claim) -- node[edgelab, right=3pt, align=left]{ส่งเครื่องไป\\\usref{US-14}} (supp);
-  \draw[->] (supp.west) -- node[edgelab, above=2pt, align=center]{ได้เครื่องเดิมคืน\\ส่งคืนลูกค้า \usref{US-14}}
+                      node[edgelab, below=2pt]{\usref{US-14}} (claim);
+  \draw[->] (claim) -- node[edgelab, right=3pt, align=left]{ส่งเครื่องไป\\\usref{US-15}} (supp);
+  \draw[->] (supp.west) -- node[edgelab, above=2pt, align=center]{ได้เครื่องเดิมคืน\\ส่งคืนลูกค้า \usref{US-15}}
             (0.8, -8.8) -- ([xshift=8mm]sold.south);
-  \draw[->] (supp) -- node[edgelab, right=3pt, align=left]{supplier ส่ง\\เครื่องใหม่แทน \usref{US-14}} (swap);
+  \draw[->] (supp) -- node[edgelab, right=3pt, align=left]{supplier ส่ง\\เครื่องใหม่แทน \usref{US-15}} (swap);
   \draw[->] (swap) -- (out);
   \draw[->, dashed] (in2) -- node[edgelab, left=3pt, align=right, pos=0.45]
-            {เครื่องทดแทน\\เข้าระบบ\\\usref{US-14}} ([xshift=-8mm]sold.south);
+            {เครื่องทดแทน\\เข้าระบบ\\\usref{US-15}} ([xshift=-8mm]sold.south);
 \end{tikzpicture}
