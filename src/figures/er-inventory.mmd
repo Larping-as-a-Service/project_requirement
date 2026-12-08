@@ -1,0 +1,97 @@
+erDiagram
+  direction LR
+  items {
+    int item_id PK
+    varchar sku_code UK
+    varchar item_type
+    bool track_serial
+    numeric sell_price
+    numeric avg_cost
+    int vat_rate_id FK
+  }
+  vat_rates {
+    int vat_rate_id PK
+    numeric rate_percent
+  }
+  goods_receipts {
+    int receipt_id PK
+    int company_id FK
+    int branch_id FK
+    int supplier_id FK
+    date supplier_invoice_date
+    date due_date
+    varchar payment_status
+    varchar status
+    int checked_by FK
+    int received_by FK
+  }
+  goods_receipt_lines {
+    int line_id PK
+    int receipt_id FK
+    int item_id FK
+    int qty_received
+    numeric unit_cost
+    bool is_free
+  }
+  imported_items {
+    int imported_item_id PK
+    varchar serial_no "partial UK"
+    int item_id FK
+    int receipt_line_id FK
+    int branch_id FK
+    varchar location
+    varchar status
+    numeric unit_cost
+    bool is_free
+  }
+  stock_balances {
+    int balance_id PK
+    int branch_id FK
+    int item_id FK
+    varchar location
+    bool is_free
+    int qty
+  }
+  stock_withdrawals {
+    int withdrawal_id PK
+    int branch_id FK
+    int item_id FK
+    int imported_item_id FK
+    int qty
+    bool is_free
+  }
+  stock_transfers {
+    int transfer_id PK
+    int from_branch_id FK
+    int to_branch_id FK
+    varchar transfer_type
+    varchar status
+  }
+  stock_transfer_items {
+    int transfer_item_id PK
+    int transfer_id FK
+    int item_id FK
+    int imported_item_id FK
+    int qty
+    bool is_free
+  }
+  vat_rates ||--o{ items : applies
+  companies ||--o{ goods_receipts : buys
+  branches ||--o{ goods_receipts : receives
+  suppliers ||--o{ goods_receipts : supplies
+  users ||--o{ goods_receipts : checks
+  goods_receipts ||--|{ goods_receipt_lines : contains
+  items ||--o{ goods_receipt_lines : listed
+  goods_receipt_lines ||--o{ imported_items : creates
+  items ||--o{ imported_items : typed
+  branches ||--o{ imported_items : holds
+  branches ||--o{ stock_balances : holds
+  items ||--o{ stock_balances : counted
+  branches ||--o{ stock_withdrawals : does
+  items ||--o{ stock_withdrawals : moves
+  imported_items |o--o{ stock_withdrawals : moved
+  branches ||--o{ stock_transfers : sends
+  branches ||--o{ stock_transfers : gets
+  stock_transfers ||--|{ stock_transfer_items : contains
+  items ||--o{ stock_transfer_items : moved
+  imported_items |o--o{ stock_transfer_items : moved
