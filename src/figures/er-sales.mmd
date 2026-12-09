@@ -1,0 +1,146 @@
+erDiagram
+  customers {
+    int customer_id PK
+    varchar phone UK
+    varchar full_name
+    char tax_id
+  }
+  customer_addresses {
+    int address_id PK
+    int customer_id FK
+    text address_text
+  }
+  sales {
+    int sale_id PK
+    varchar sale_no UK
+    int branch_id FK
+    int customer_id FK
+    int sold_by FK
+    varchar status
+    int voided_by FK
+  }
+  sold_items {
+    int sold_item_id PK
+    int sale_id FK
+    int item_id FK
+    int imported_item_id FK
+    int promotion_id FK
+    varchar line_type
+    numeric unit_price
+    numeric unit_cost
+    bool is_free
+  }
+  sale_approvals {
+    int approval_id PK
+    int sale_id FK
+    varchar approval_type
+    int requested_by FK
+    int approved_by FK
+    varchar status
+  }
+  promotions {
+    int promotion_id PK
+    int company_id FK
+    varchar source
+    int partner_id FK
+    varchar promo_type
+    int item_id FK
+    date start_date
+    date end_date
+  }
+  promotion_branches {
+    int promotion_id PK, FK
+    int branch_id PK, FK
+  }
+  partners {
+    int partner_id PK
+    varchar name
+    varchar partner_type
+  }
+  sim_sales {
+    int sim_sale_id PK
+    int sold_item_id FK, UK
+    int partner_id FK
+    varchar phone_number
+    int package_months
+  }
+  payment_channels {
+    int channel_id PK
+    varchar name
+  }
+  sale_payments {
+    int payment_id PK
+    int sale_id FK
+    int channel_id FK
+    int partner_id FK
+    numeric amount
+    numeric down_payment
+    varchar received_status
+  }
+  daily_closings {
+    int closing_id PK
+    int branch_id FK
+    date business_date
+  }
+  daily_closing_lines {
+    int closing_line_id PK
+    int closing_id FK
+    int channel_id FK
+    numeric expected_amount
+    numeric counted_amount
+  }
+  tax_invoices {
+    int invoice_id PK
+    int sale_id FK
+    int company_id FK
+    int branch_id FK
+    varchar invoice_no
+    int customer_id FK
+    int address_id FK
+    varchar status
+  }
+  claims {
+    int claim_id PK
+    int imported_item_id FK
+    int sale_id FK
+    int customer_id FK
+    varchar status
+  }
+  partner_incentives {
+    int incentive_id PK
+    int partner_id FK
+    int company_id FK
+    varchar incentive_type
+    date period_month
+    numeric amount
+  }
+  customers ||--o{ customer_addresses : has
+  customers |o--o{ sales : buys
+  branches ||--o{ sales : sells
+  users ||--o{ sales : makes
+  sales ||--|{ sold_items : contains
+  items ||--o{ sold_items : sold
+  imported_items |o--o{ sold_items : sold
+  promotions |o--o{ sold_items : applied
+  sales ||--o{ sale_approvals : needs
+  users |o--o{ sale_approvals : approves
+  companies ||--o{ promotions : runs
+  partners |o--o{ promotions : sponsors
+  promotions ||--o{ promotion_branches : at
+  branches ||--o{ promotion_branches : joins
+  sold_items ||--o| sim_sales : details
+  partners ||--o{ sim_sales : carrier
+  sales ||--|{ sale_payments : paid
+  payment_channels ||--o{ sale_payments : via
+  partners |o--o{ sale_payments : finances
+  branches ||--o{ daily_closings : closes
+  daily_closings ||--|{ daily_closing_lines : contains
+  payment_channels ||--o{ daily_closing_lines : per
+  sales ||--o{ tax_invoices : issues
+  companies ||--o{ tax_invoices : issuer
+  customers ||--o{ tax_invoices : billed
+  customer_addresses ||--o{ tax_invoices : at
+  imported_items ||--o{ claims : claimed
+  customers |o--o{ claims : owns
+  partners ||--o{ partner_incentives : pays
+  companies ||--o{ partner_incentives : receives

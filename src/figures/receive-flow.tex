@@ -2,8 +2,8 @@
 % วาง 2 คอลัมน์ให้รูปเตี้ยลง: ซ้าย = เปิดใบรับและสแกน, ขวา = ใบกำกับภาษีและยอดเงิน
 \begin{tikzpicture}[dg]
   % ----- คอลัมน์ซ้าย -----
-  \node[state=dgGood, text width=3.2cm] (start) at (0, 0)     {ของจาก \mbox{supplier}\\มาถึงสาขา};
-  \node[proc]                           (open)  at (0, -1.7)  {เลือก supplier\\เปิดใบรับสินค้า};
+  \node[state=dgGood, text width=3.2cm] (start) at (0, 0)     {ของจาก \mbox{supplier}\\มาถึงคลังกลาง};
+  \node[proc]                           (open)  at (0, -1.7)  {เลือก supplier\\เปิดใบรับ กรอกใบส่งของ};
   \node[proc]                           (scan)  at (0, -3.4)  {สแกน IMEI\\ระบุรุ่นและราคาทุน};
   \node[decide]                         (dup)   at (0, -5.2)  {IMEI ซ้ำ?};
   \node[proc=dgBad, text width=2.8cm]   (rej)   at (0, -7.2)  {ปฏิเสธ แจ้ง IMEI ซ้ำ\\\scriptsize AC6};
@@ -32,6 +32,6 @@
 
   \begin{scope}[on background layer]
     \node[lane, fit=(start)(rej)(wait)(reason)(done),
-          label={[font=\bfseries]above:branch\_staff (US-07)}] {};
+          label={[font=\bfseries]above:warehouse\_staff (US-07)}] {};
   \end{scope}
 \end{tikzpicture}
