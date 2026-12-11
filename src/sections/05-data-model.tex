@@ -9,7 +9,7 @@
   \item ทุกตารางมี PK (Primary Key) เป็นเลขรันอัตโนมัติ ความสัมพันธ์ทุกเส้นมี FK (Foreign Key) และ UQ (Unique) คือค่าที่ห้ามซ้ำ
   \item ตารางอยู่ในรูป 3NF ข้อมูลเรื่องเดียวเก็บที่เดียว ยกเว้นสำเนา ณ วันทำรายการ (snapshot) ได้แก่ ราคาขายและทุนในบรรทัดขาย อัตรา VAT และ หจก. ในใบกำกับภาษี เพื่อให้เอกสารเก่าไม่เปลี่ยนตามข้อมูลใหม่ (NFR-012)
   \item เงินใช้ NUMERIC(12,2) เวลาใช้ TIMESTAMPTZ ค่าจากรายการคงที่ (สถานะ ประเภท) ตรวจด้วย CHECK
-  \item เอกสารที่ปิดแล้วไม่ลบและไม่แก้ ใช้วิธียกเลิกพร้อมเหตุผล (FR-025)
+  \item เอกสารที่ปิดแล้วไม่ลบและไม่แก้ ใช้วิธียกเลิกพร้อมเหตุผล (FR-024)
   \item ชื่อตารางเป็นพหูพจน์และ snake\_case
 \end{itemize}
 
@@ -83,7 +83,7 @@
 \bottomrule
 \endlastfoot
   companies & branches & 1:N & หจก. 1 แห่งมีหลายสาขา สาขา 1 แห่งอยู่ใต้ หจก. เดียว \\ \rowsep
-  companies & suppliers & 1:1 (0..1 ทั้งสองฝั่ง) & หจก.รอง มีแถว supplier ของตัวเอง 1 แถว ไว้ให้ หจก.หลักทำใบรับ (US-31) \\ \rowsep
+  companies & suppliers & 1:1 (0..1 ทั้งสองฝั่ง) & หจก.รอง มีแถว supplier ของตัวเอง 1 แถว ไว้ให้ หจก.หลักทำใบรับ (US-30) \\ \rowsep
   suppliers กับ companies & ผ่าน supplier\_terms & M:N & supplier 1 รายขายให้ได้ทั้ง 2 หจก. แต่ละคู่มีจำนวนวันเครดิตของตัวเอง \\ \rowsep
   users, roles, branches & ผ่าน user\_roles & M:N (3 ฝั่ง) & พนักงาน 1 คนมีหลายบทบาทในหลายสาขาได้ branch\_id ว่าง = ทุกสาขา \\ \rowsep
   roles กับ permissions & ผ่าน role\_permissions & M:N & บทบาท 1 แบบมีหลายสิทธิ์ สิทธิ์ 1 ข้อใช้ได้หลายบทบาท \\ \rowsep
@@ -171,7 +171,7 @@
   companies & tax\_id & CHAR(13) UQ & เลขประจำตัวผู้เสียภาษี 13 หลัก \\ \rowsep
   companies & head\_office\_address & TEXT & ที่อยู่สำนักงานใหญ่ \\ \rowsep
   companies & promptpay\_id & VARCHAR(20) & เบอร์หรือเลขผู้เสียภาษีที่ผูก PromptPay ใช้สร้าง QR \\ \rowsep
-  companies & min\_profit\_percent & NUMERIC(5,2) & กำไรขั้นต่ำเป็น \% ค่าเริ่มต้น 10.00 (FR-030) \\ \rowsep
+  companies & min\_profit\_percent & NUMERIC(5,2) & กำไรขั้นต่ำเป็น \% ค่าเริ่มต้น 10.00 (FR-029) \\ \rowsep
   companies & is\_active & BOOLEAN & ใช้งานอยู่หรือไม่ \\ \rowsep
   branches & company\_id & INT FK $\rightarrow$ companies & สาขานี้อยู่ใต้ หจก. ไหน \\ \rowsep
   branches & branch\_type & VARCHAR(30) CHECK & หน้าร้าน / คลังกลาง / จุดรับของ หจก.รอง \\ \rowsep
@@ -222,7 +222,7 @@
   goods\_receipts & supplier\_invoice\_date & DATE NULL & วันที่ในใบกำกับของ supplier \\ \rowsep
   goods\_receipts & due\_date & DATE & วันที่ใบกำกับ supplier (ถ้ายังไม่มีใช้วันที่ใบส่งของ) + credit\_days \\ \rowsep
   goods\_receipts & payment\_status & VARCHAR(10) CHECK & ค้างจ่าย / จ่ายแล้ว \\ \rowsep
-  goods\_receipts & paid\_date, paid\_amount & DATE, NUMERIC(12,2) & วันที่และยอดที่จ่าย supplier (US-19) \\ \rowsep
+  goods\_receipts & paid\_date, paid\_amount & DATE, NUMERIC(12,2) & วันที่และยอดที่จ่าย supplier (US-08) \\ \rowsep
   goods\_receipts & checked\_by, received\_by & INT FK $\rightarrow$ users & ผู้ตรวจรับ และผู้ยืนยันนำเข้าคลัง \\ \rowsep
   goods\_receipts & voided\_by, voided\_at, void\_reason & INT FK, TIMESTAMPTZ, TEXT & ผู้ยกเลิก (Owner) เวลา และเหตุผล \\ \rowsep
   goods\_receipt\_lines & unit\_cost & NUMERIC(12,2) & ทุนต่อหน่วยก่อน VAT ของแถม = 0 \\ \rowsep
