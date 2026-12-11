@@ -1,10 +1,10 @@
-% ===== โมเดลข้อมูล (36 ตาราง) =====
+% ===== โมเดลข้อมูล (37 ตาราง) =====
 
 \subsection{โมเดลข้อมูล}
 
 \label{sec:data-model}
 
-ระบบมี 36 ตาราง ออกแบบตามหลักต่อไปนี้
+ระบบมี 37 ตาราง ออกแบบตามหลักต่อไปนี้
 \begin{itemize}
   \item ทุกตารางมี PK (Primary Key) เป็นเลขรันอัตโนมัติ ความสัมพันธ์ทุกเส้นมี FK (Foreign Key) และ UQ (Unique) คือค่าที่ห้ามซ้ำ
   \item ตารางอยู่ในรูป 3NF ข้อมูลเรื่องเดียวเก็บที่เดียว ยกเว้นสำเนา ณ วันทำรายการ (snapshot) ได้แก่ ราคาขายและทุนในบรรทัดขาย อัตรา VAT และ หจก. ในใบกำกับภาษี เพื่อให้เอกสารเก่าไม่เปลี่ยนตามข้อมูลใหม่ (NFR-012)
@@ -42,6 +42,7 @@
   goods\_receipts & ใบรับสินค้า & receipt\_id & company\_id, branch\_id, supplier\_id, checked\_by, received\_by, voided\_by \\ \rowsep
   goods\_receipt\_lines & รายการในใบรับแยกตาม SKU & line\_id & receipt\_id, item\_id \\ \rowsep
   imported\_items & เครื่องรายตัวที่มี IMEI & imported\_item\_id & item\_id, receipt\_line\_id, branch\_id \\ \rowsep
+  device\_buybacks & ใบรับซื้อเครื่องมือสองจากลูกค้า & buyback\_id & branch\_id, customer\_id, item\_id, imported\_item\_id, bought\_by, approved\_by \\ \rowsep
   stock\_balances & จำนวนคงเหลือของสินค้าที่นับเป็นจำนวน & balance\_id & branch\_id, item\_id \\ \rowsep
   stock\_withdrawals & การเบิกจากคลังไปหน้าร้าน & withdrawal\_id & branch\_id, item\_id, imported\_item\_id, withdrawn\_by \\ \rowsep
   stock\_transfers & ใบโอนระหว่างสาขาและจากคลังกลาง & transfer\_id & from\_branch\_id, to\_branch\_id, requested\_by, sent\_by, received\_by \\ \rowsep
@@ -94,7 +95,9 @@
   branches & goods\_receipts & 1:N & ใบรับเกิดที่คลังกลางหรือจุดรับของ หจก.รอง \\ \rowsep
   goods\_receipts & goods\_receipt\_lines & 1:N & ใบรับ 1 ใบมีหลายบรรทัด (ล็อตเดียวมีหลาย SKU ได้) \\ \rowsep
   items & goods\_receipt\_lines & 1:N & SKU 1 ตัวอยู่ได้หลายใบรับ \\ \rowsep
-  goods\_receipt\_lines & imported\_items & 1:N & บรรทัดมือถือ 10 เครื่องสร้างเครื่องรายตัว 10 แถว \\ \rowsep
+  goods\_receipt\_lines & imported\_items & 1:N (0..1 ฝั่งเครื่อง) & บรรทัดมือถือ 10 เครื่องสร้างเครื่องรายตัว 10 แถว เครื่องที่รับซื้อจากลูกค้าไม่มีบรรทัดใบรับ \\ \rowsep
+  device\_buybacks & imported\_items & 1:1 (0..1 ฝั่งใบรับซื้อ) & ใบรับซื้อที่อนุมัติแล้วสร้างเครื่องรายตัว 1 แถว \\ \rowsep
+  customers & device\_buybacks & 1:N & ลูกค้า 1 คนขายเครื่องให้ร้านได้หลายครั้ง \\ \rowsep
   branches & imported\_items & 1:N & เครื่องแต่ละเครื่องอยู่ที่สาขาเดียวในเวลาหนึ่ง \\ \rowsep
   branches + items & stock\_balances & 1:N จากทั้งสองฝั่ง & 1 แถวต่อ (สาขา, SKU, ตำแหน่ง, แท็กแถม) \\ \rowsep
   branches & stock\_withdrawals & 1:N & สาขาเบิกของออกหน้าร้านได้หลายครั้ง \\ \rowsep
@@ -232,6 +235,22 @@
   imported\_items & location & VARCHAR(10) CHECK & คลัง / หน้าร้าน \\ \rowsep
   imported\_items & unit\_cost & NUMERIC(12,2) & ทุนก่อน VAT คัดลอกจากบรรทัดใบรับ (snapshot) \\ \rowsep
   imported\_items & is\_free & BOOLEAN & เครื่องนี้เป็นของแถม \\ \rowsep
+  imported\_items & receipt\_line\_id & INT FK $\rightarrow$ goods\_receipt\_lines NULL & ว่างสำหรับเครื่องที่รับซื้อจากลูกค้า \\ \rowsep
+  imported\_items & condition & VARCHAR(10) CHECK & ใหม่ / มือสอง \\ \rowsep
+  device\_buybacks & buyback\_id & SERIAL PK & รหัสใบรับซื้อ \\ \rowsep
+  device\_buybacks & buyback\_no & VARCHAR(20) UQ & เลขที่ใบรับซื้อ \\ \rowsep
+  device\_buybacks & branch\_id & INT FK $\rightarrow$ branches & สาขาที่รับซื้อ \\ \rowsep
+  device\_buybacks & customer\_id & INT FK $\rightarrow$ customers & ผู้ขายเครื่อง \\ \rowsep
+  device\_buybacks & seller\_id\_card\_no & CHAR(13) & เลขบัตรประชาชนของผู้ขาย \\ \rowsep
+  device\_buybacks & id\_card\_image & TEXT & ที่เก็บรูปบัตรประชาชน \\ \rowsep
+  device\_buybacks & item\_id & INT FK $\rightarrow$ items & รุ่นของเครื่อง \\ \rowsep
+  device\_buybacks & serial\_no & VARCHAR(20) & IMEI ที่สแกน \\ \rowsep
+  device\_buybacks & condition\_note & TEXT & สภาพเครื่อง \\ \rowsep
+  device\_buybacks & buy\_price & NUMERIC(12,2) CHECK > 0 & ราคารับซื้อ ใช้เป็นทุนของเครื่อง \\ \rowsep
+  device\_buybacks & status & VARCHAR(15) CHECK & รออนุมัติ / รับซื้อแล้ว / ยกเลิก \\ \rowsep
+  device\_buybacks & imported\_item\_id & INT FK $\rightarrow$ imported\_items NULL UQ & เครื่องที่เข้า stock เมื่อรับซื้อแล้ว \\ \rowsep
+  device\_buybacks & bought\_by, approved\_by & INT FK $\rightarrow$ users & ผู้รับซื้อ และ manager ที่อนุมัติ (ว่างได้ถ้าไม่เกินวงเงิน) \\ \rowsep
+  device\_buybacks & created\_at & TIMESTAMPTZ & เวลาสร้าง \\ \rowsep
   stock\_balances & balance\_id & SERIAL PK & รหัสแถว \\ \rowsep
   stock\_balances & branch\_id & INT FK $\rightarrow$ branches & สาขา \\ \rowsep
   stock\_balances & item\_id & INT FK $\rightarrow$ items & SKU ที่นับเป็นจำนวน \\ \rowsep
@@ -267,6 +286,9 @@
   customers & full\_name & VARCHAR(150) & ชื่อลูกค้าหรือชื่อนิติบุคคล \\ \rowsep
   customers & phone & VARCHAR(15) UQ & เบอร์โทร ใช้ค้นหา 1 เบอร์ = ลูกค้า 1 คน \\ \rowsep
   customers & tax\_id & CHAR(13) NULL & เลขผู้เสียภาษี (เฉพาะคนที่ขอใบกำกับเต็มรูป) \\ \rowsep
+  customers & is\_wholesale & BOOLEAN & เป็นลูกค้าขายส่ง (US-36) \\ \rowsep
+  customers & credit\_limit & NUMERIC(12,2) NULL & วงเงินเครดิตของลูกค้าขายส่ง \\ \rowsep
+  customers & credit\_days & INT NULL CHECK $\geq$ 0 & จำนวนวันเครดิต 0 = เงินสดเท่านั้น \\ \rowsep
   customers & created\_at & TIMESTAMPTZ & เวลาสร้าง \\ \rowsep
   customer\_addresses & address\_id & SERIAL PK & รหัสที่อยู่ \\ \rowsep
   customer\_addresses & customer\_id & INT FK $\rightarrow$ customers & เจ้าของที่อยู่ \\ \rowsep
@@ -275,6 +297,9 @@
   customer\_addresses & is\_default & BOOLEAN & ที่อยู่หลัก \\ \rowsep
   sales & customer\_id & INT FK $\rightarrow$ customers NULL & ว่างได้สำหรับลูกค้าขาจร \\ \rowsep
   sales & status & VARCHAR(15) CHECK & ร่าง / รออนุมัติ / ปิดแล้ว / ยกเลิก \\ \rowsep
+  sales & payment\_term & VARCHAR(10) CHECK & เงินสด / เครดิต (เครดิตได้เฉพาะลูกค้าขายส่ง) \\ \rowsep
+  sales & due\_date & DATE NULL & วันครบกำหนดของบิลเครดิต = วันที่ขาย + credit\_days \\ \rowsep
+  sales & payment\_status & VARCHAR(10) CHECK & รับครบ / ค้างรับ \\ \rowsep
   sales & voided\_by, voided\_at, void\_reason & INT FK, TIMESTAMPTZ, TEXT & ผู้ยกเลิก (manager) เวลา และเหตุผล \\ \rowsep
   sold\_items & line\_type & VARCHAR(10) CHECK & ขาย / ของแถม / บริการ \\ \rowsep
   sold\_items & unit\_price & NUMERIC(12,2) & ราคาขายรวม VAT ณ วันขาย (snapshot) ของแถม = 0 \\ \rowsep
@@ -284,7 +309,7 @@
   sold\_items & promotion\_id & INT FK $\rightarrow$ promotions NULL & โปรที่ใช้กับบรรทัดนี้ \\ \rowsep
   sale\_approvals & approval\_id & SERIAL PK & รหัสคำขอ \\ \rowsep
   sale\_approvals & sale\_id & INT FK $\rightarrow$ sales & บิลที่ขออนุมัติ \\ \rowsep
-  sale\_approvals & approval\_type & VARCHAR(30) CHECK & ส่วนลดเกินวงเงิน / กำไรต่ำกว่าขั้นต่ำ \\ \rowsep
+  sale\_approvals & approval\_type & VARCHAR(30) CHECK & ส่วนลดเกินวงเงิน / กำไรต่ำกว่าขั้นต่ำ / เกินวงเงินเครดิต \\ \rowsep
   sale\_approvals & requested\_by, approved\_by & INT FK $\rightarrow$ users & ผู้ขอ และผู้อนุมัติ (manager หรือ head\_manager) \\ \rowsep
   sale\_approvals & profit\_percent & NUMERIC(5,2) & กำไร \% ของบิลตอนขอ (snapshot) \\ \rowsep
   sale\_approvals & status & VARCHAR(10) CHECK & รอ / อนุมัติ / ปฏิเสธ \\ \rowsep
@@ -384,7 +409,7 @@
 
 \paragraph{ค่าของฟิลด์สถานะและประเภท}
 \begin{itemize}
-  \item \code{imported\_items.status}: พร้อมขาย, ขายแล้ว, รับ claim, ส่ง supplier, เปลี่ยนเครื่องแล้ว, ระหว่างโอน, ยกเลิกรับเข้า, ขายในเครือ (หัวข้อ~\ref{sec:device-status})
+  \item \code{imported\_items.status}: พร้อมขาย, ขายแล้ว, รับ claim, ส่ง supplier, เปลี่ยนเครื่องแล้ว, ระหว่างโอน, ยกเลิกรับเข้า, ขายในเครือ, รับซื้อคืนแล้ว (หัวข้อ~\ref{sec:device-status})
   \item \code{imported\_items.location}: คลัง, หน้าร้าน
   \item \code{goods\_receipts.status}: รอตรวจรับ, ตรวจรับแล้ว, นำเข้าคลังแล้ว, ยกเลิก
   \item \code{goods\_receipts.tax\_invoice\_status}: รอใบกำกับภาษี, บันทึกแล้ว
@@ -393,6 +418,9 @@
   \item \code{suppliers.supplier\_type}: ดีลเลอร์หรือตัวแทน, ศูนย์, ร้านขายส่ง, หจก.ในเครือ
   \item \code{stock\_transfers.status}: ขอโอน, ส่งแล้ว, รับแล้ว
   \item \code{sales.status}: ร่าง, รออนุมัติ, ปิดแล้ว, ยกเลิก
+  \item \code{sales.payment\_term}: เงินสด, เครดิต; \code{sales.payment\_status}: รับครบ, ค้างรับ
+  \item \code{imported\_items.condition}: ใหม่, มือสอง
+  \item \code{device\_buybacks.status}: รออนุมัติ, รับซื้อแล้ว, ยกเลิก
   \item \code{sale\_approvals.status}: รอ, อนุมัติ, ปฏิเสธ
   \item \code{tax\_invoices.status}: ใช้งาน, ยกเลิก
   \item \code{claims.status}: รับเรื่อง, ส่ง supplier, ปิดแล้ว

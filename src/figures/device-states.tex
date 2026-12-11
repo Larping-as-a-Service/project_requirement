@@ -3,7 +3,7 @@
 \begin{tikzpicture}[dg, state/.append style={text width=2.9cm}]
   \newcommand{\usref}[1]{{\scriptsize\color{gray!70!black}#1}}
   % ----- สถานะ -----
-  \node[startdot]                     (in)    at (0, 0)       {};
+  \node[startdot]                     (in)    at (0, 0.6)     {};
   \node[state]                        (ready) at (0, -1.7)    {\textbf{พร้อมขาย}\\[-1pt]\scriptsize อยู่ใน stock ของสาขา};
   \node[state=dgGood]                 (sold)  at (0, -6.1)    {\textbf{ขายแล้ว}\\[-1pt]\scriptsize อยู่กับลูกค้า นับประกัน};
   \node[state=dgWait]                 (claim) at (6.2, -6.1)  {\textbf{รับ claim}\\[-1pt]\scriptsize เครื่องอยู่ที่ร้าน};
@@ -13,9 +13,9 @@
   \node[startdot, fill=dgEnd]         (in2)   at (-0.8, -11.5) {};
 
   % ----- การเปลี่ยนสถานะ -----
-  \draw[->] (in) -- node[edgelab, right=2pt]{รับสินค้าจาก supplier \usref{US-07}} (ready);
+  \draw[->] (in) -- node[edgelab, right=2pt, align=left]{รับสินค้าจาก supplier \usref{US-07}\\หรือรับซื้อจากลูกค้า \usref{US-35}} (ready);
   \draw[->] (ready) -- node[edgelab, right=3pt, align=left]
-            {ขายและรับเงินครบ\\หรือผ่อนบัตร / ไฟแนนซ์\\\usref{US-12, US-16}} (sold);
+            {ขายและรับเงินครบ\\ผ่อนบัตร / ไฟแนนซ์\\หรือขายเครดิตขายส่ง\\\usref{US-12, US-16, US-36}} (sold);
   \draw[->] (sold) -- node[edgelab, above=2pt]{เปิด claim}
                       node[edgelab, below=2pt]{\usref{US-17}} (claim);
   \draw[->] (claim) -- node[edgelab, right=3pt, align=left]{ส่งเครื่องไป\\\usref{US-18}} (supp);
@@ -34,5 +34,7 @@
   \draw[->] ([yshift=-2.5mm]move.west) -- node[edgelab, below]{ปลายทางรับ} ([yshift=-2.5mm]ready.east);
   \draw[->] (ready.west) -| node[edgelab, pos=0.3, above]{\usref{US-07}} (void.south);
   \draw[->] ([yshift=-3mm]ready.west) -| ++(-1.2,0) |- node[edgelab, pos=0.75, above]{\usref{US-30}} (inter.east);
+  \node[state=dgEnd]   (buyb)  at (-5.4, -6.1) {\textbf{รับซื้อคืนแล้ว}\\[-1pt]\scriptsize เครื่องเข้าเป็นแถวใหม่};
+  \draw[->] (sold.west) -- node[edgelab, above]{ร้านรับซื้อคืน} node[edgelab, below]{\usref{US-35}} (buyb.east);
   \draw[->] ([xshift=-3mm]sold.north) -- node[edgelab, left=2pt, align=right]{ยกเลิกบิล\\\usref{US-12}} ([xshift=-3mm]ready.south);
 \end{tikzpicture}

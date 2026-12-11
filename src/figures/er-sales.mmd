@@ -4,6 +4,21 @@ erDiagram
     varchar phone UK
     varchar full_name
     char tax_id
+    bool is_wholesale
+    numeric credit_limit
+    int credit_days
+  }
+  device_buybacks {
+    int buyback_id PK
+    varchar buyback_no UK
+    int branch_id FK
+    int customer_id FK
+    int item_id FK
+    int imported_item_id FK
+    numeric buy_price
+    varchar status
+    int bought_by FK
+    int approved_by FK
   }
   customer_addresses {
     int address_id PK
@@ -17,6 +32,9 @@ erDiagram
     int customer_id FK
     int sold_by FK
     varchar status
+    varchar payment_term
+    date due_date
+    varchar payment_status
     int voided_by FK
   }
   sold_items {
@@ -130,7 +148,7 @@ erDiagram
   branches ||--o{ promotion_branches : joins
   sold_items ||--o| sim_sales : details
   partners ||--o{ sim_sales : carrier
-  sales ||--|{ sale_payments : paid
+  sales ||--o{ sale_payments : paid
   payment_channels ||--o{ sale_payments : via
   partners |o--o{ sale_payments : finances
   branches ||--o{ daily_closings : closes
@@ -142,5 +160,10 @@ erDiagram
   customer_addresses ||--o{ tax_invoices : at
   imported_items ||--o{ claims : claimed
   customers |o--o{ claims : owns
+  customers ||--o{ device_buybacks : sells
+  branches ||--o{ device_buybacks : buys
+  users ||--o{ device_buybacks : records
+  items ||--o{ device_buybacks : model
+  device_buybacks |o--o| imported_items : creates
   partners ||--o{ partner_incentives : pays
   companies ||--o{ partner_incentives : receives

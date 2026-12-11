@@ -77,7 +77,7 @@
   POST & \code{/approvals/:id/approve} & อนุมัติส่วนลดหรือกำไรต่ำ (US-13, US-27) & manager, head\_manager \\
   POST & \code{/approvals/:id/reject} & ปฏิเสธพร้อมเหตุผล (US-13, US-27) & manager, head\_manager \\
   POST & \code{/sales/:id/promptpay-qr} & สร้าง QR PromptPay ที่มียอดเงิน (US-14) & branch\_staff \\
-  POST & \code{/sales/:id/payments} & รับชำระ แบ่งได้หลายช่องทาง (US-14) & branch\_staff \\
+  POST & \code{/sales/:id/payments} & รับชำระ แบ่งได้หลายช่องทาง และรับชำระบิลเครดิตภายหลัง (US-14, US-36) & branch\_staff \\
   POST & \code{/sales/:id/close} & ปิดบิล (US-12, US-14) & branch\_staff \\
   POST & \code{/daily-closings} & ปิดยอดเงินประจำวัน (US-15) & manager \\
   \multicolumn{4}{l}{\textit{ผ่อนชำระ}} \\
@@ -104,4 +104,8 @@
   GET, POST & \code{/partner-incentives} & เงินคืนและค่าคอมจากคู่ค้า (US-32) & Owner \\
   GET & \code{/reports/staff-sales} & ยอดขายรายพนักงานและเป้าสาขา (US-29) & Owner, head\_manager, manager \\
   GET & \code{/reports/finance-receivables} & ลูกหนี้ไฟแนนซ์แยกบริษัท (US-28) & Owner \\
+  GET & \code{/reports/customer-receivables} & ยอดค้างรับของลูกค้าขายส่ง แยกครบกำหนดและเลยกำหนด (US-36) & manager, Owner \\
+  PATCH & \code{/customers/:id/credit} & ตั้งลูกค้าขายส่ง วงเงิน และจำนวนวันเครดิต (US-36) & manager \\
+  POST & \code{/buybacks} & สร้างใบรับซื้อเครื่องมือสองจากลูกค้า (US-35) & branch\_staff \\
+  POST & \code{/buybacks/:id/approve} & อนุมัติใบรับซื้อที่เกินวงเงิน (US-35) & manager \\
 \end{xltabular}
