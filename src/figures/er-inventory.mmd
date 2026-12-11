@@ -43,6 +43,7 @@ erDiagram
     varchar status
     numeric unit_cost
     bool is_free
+    varchar condition
   }
   stock_balances {
     int balance_id PK
@@ -82,7 +83,7 @@ erDiagram
   users ||--o{ goods_receipts : checks
   goods_receipts ||--|{ goods_receipt_lines : contains
   items ||--o{ goods_receipt_lines : listed
-  goods_receipt_lines ||--o{ imported_items : creates
+  goods_receipt_lines |o--o{ imported_items : creates
   items ||--o{ imported_items : typed
   branches ||--o{ imported_items : holds
   branches ||--o{ stock_balances : holds
