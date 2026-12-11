@@ -53,7 +53,7 @@
   POST & \code{/users} & สร้างบัญชี manager หรือ branch\_staff (US-05, US-06) & Owner, manager \\
   PATCH & \code{/users/:id} & แก้ไขหรือปิดบัญชี (US-05, US-06) & Owner, manager \\
   \multicolumn{4}{l}{\textit{รับสินค้าและ stock}} \\
-  GET & \code{/items} & ข้อมูลหลักของสินค้า (ขอบเขตข้อ 1.2) & ทุกบทบาท \\
+  GET & \code{/items} & ข้อมูลหลักของสินค้า (ขอบเขตข้อ~\ref{sec:scope}) & ทุกบทบาท \\
   POST & \code{/items} & เพิ่มรุ่นสินค้า ราคาขาย บาร์โค้ด ระยะประกัน & head\_manager \\
   PATCH & \code{/items/:id} & แก้ไขหรือปิดการขายรุ่นสินค้า & head\_manager \\
   GET & \code{/suppliers} & รายการ supplier สำหรับเลือกตอนรับสินค้า & ทุกบทบาท \\
