@@ -57,11 +57,11 @@
   POST & \code{/products} & เพิ่มสินค้า ราคาขาย ต้นทุน และ SKU (US-22) & head\_manager \\
   PATCH & \code{/products/:id} & แก้ไขราคาขายหรือต้นทุน (US-22) & head\_manager \\
   GET & \code{/receipts} & ค้นหาใบรับ (US-07) & Owner, manager \\
-  POST & \code{/receipts} & เปิดใบรับสินค้าพร้อมรูปใบส่งของ (US-07) & warehouse\_staff \\
-  POST & \code{/receipts/:id/items} & สแกน IMEI หรือบาร์โค้ดเข้าใบรับ (US-07) & warehouse\_staff \\
+  POST & \code{/receipts} & เปิดใบรับสินค้าพร้อมรูปใบส่งของ (US-07) & branch\_staff (คลังกลาง) \\
+  POST & \code{/receipts/:id/items} & สแกน IMEI หรือบาร์โค้ดเข้าใบรับ (US-07) & branch\_staff (คลังกลาง) \\
   GET & \code{/stock} & stock แยกตามรุ่น สาขา และสถานะ (US-09) & ทุกบทบาท \\
-  POST & \code{/transfers} & สร้างคำขอโอนหรือใบส่งจากคลังกลาง (US-08) & branch\_staff, warehouse\_staff \\
-  POST & \code{/transfers/:id/send} & ยืนยันส่งของ (US-08) & branch\_staff, warehouse\_staff \\
+  POST & \code{/transfers} & สร้างคำขอโอนหรือใบส่งจากคลังกลาง (US-08) & branch\_staff \\
+  POST & \code{/transfers/:id/send} & ยืนยันส่งของ (US-08) & branch\_staff \\
   POST & \code{/transfers/:id/receive} & ยืนยันรับของ (US-08) & branch\_staff \\
   GET & \code{/devices/:serialNo} & สถานะและประวัติของเครื่องจาก IMEI (US-09) & ทุกบทบาท \\
   \multicolumn{4}{l}{\textit{ขายและรับชำระเงิน}} \\
