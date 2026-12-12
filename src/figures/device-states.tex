@@ -13,28 +13,22 @@
   \node[startdot, fill=dgEnd]         (in2)   at (-0.8, -11.5) {};
 
   % ----- การเปลี่ยนสถานะ -----
-  \draw[->] (in) -- node[edgelab, right=2pt, align=left]{รับสินค้าจาก supplier \usref{US-07}\\หรือรับซื้อจากลูกค้า \usref{US-35}} (ready);
+  \draw[->] (in) -- node[edgelab, right=2pt, align=left]{รับสินค้าจาก supplier\\\usref{US-07}} (ready);
   \draw[->] (ready) -- node[edgelab, right=3pt, align=left]
-            {ขายและรับเงินครบ\\ผ่อนบัตร / ไฟแนนซ์\\หรือขายเครดิตขายส่ง\\\usref{US-12, US-16, US-36}} (sold);
+            {ขายและรับเงินครบ\\ผ่อนบัตร / ไฟแนนซ์\\\usref{US-10, US-13}} (sold);
   \draw[->] (sold) -- node[edgelab, above=2pt]{เปิด claim}
-                      node[edgelab, below=2pt]{\usref{US-17}} (claim);
-  \draw[->] (claim) -- node[edgelab, right=3pt, align=left]{ส่งเครื่องไป\\\usref{US-18}} (supp);
-  \draw[->] (supp.west) -- node[edgelab, above=2pt, align=center]{ได้เครื่องเดิมคืน\\ส่งคืนลูกค้า \usref{US-18}}
+                      node[edgelab, below=2pt]{\usref{US-14}} (claim);
+  \draw[->] (claim) -- node[edgelab, right=3pt, align=left]{ส่งเครื่องไป\\\usref{US-15}} (supp);
+  \draw[->] (supp.west) -- node[edgelab, above=2pt, align=center]{ได้เครื่องเดิมคืน\\ส่งคืนลูกค้า \usref{US-15}}
             (0.8, -8.8) -- ([xshift=8mm]sold.south);
-  \draw[->] (supp) -- node[edgelab, right=3pt, align=left]{supplier ส่ง\\เครื่องใหม่แทน \usref{US-18}} (swap);
+  \draw[->] (supp) -- node[edgelab, right=3pt, align=left]{supplier ส่ง\\เครื่องใหม่แทน \usref{US-15}} (swap);
   \draw[->] (swap) -- (out);
   \draw[->, dashed] (in2) -- node[edgelab, left=3pt, align=right, pos=0.45]
-            {เครื่องทดแทน\\เข้าระบบ\\\usref{US-18}} ([xshift=-8mm]sold.south);
+            {เครื่องทดแทน\\เข้าระบบ\\\usref{US-15}} ([xshift=-8mm]sold.south);
 
-  % ----- โอน ยกเลิกรับเข้า และขายในเครือ -----
+  % ----- โอน -----
   \node[state=dgWait]  (move)  at (6.4, -1.7)    {\textbf{ระหว่างโอน}\\[-1pt]\scriptsize ปลายทางยังไม่รับ};
-  \node[state=dgEnd]   (void)  at (-5.4, 0)   {\textbf{ยกเลิกรับเข้า}\\[-1pt]\scriptsize ยกเลิกใบรับ};
-  \node[state=dgEnd]   (inter) at (-5.4, -3.2) {\textbf{ขายในเครือ}\\[-1pt]\scriptsize หจก.รองขายให้ หจก.หลัก};
-  \draw[->] ([yshift=2.5mm]ready.east) -- node[edgelab, above]{ส่งใบโอน \usref{US-10}} ([yshift=2.5mm]move.west);
+  \draw[->] ([yshift=2.5mm]ready.east) -- node[edgelab, above]{ส่งใบโอน \usref{US-08}} ([yshift=2.5mm]move.west);
   \draw[->] ([yshift=-2.5mm]move.west) -- node[edgelab, below]{ปลายทางรับ} ([yshift=-2.5mm]ready.east);
-  \draw[->] (ready.west) -| node[edgelab, pos=0.3, above]{\usref{US-07}} (void.south);
-  \draw[->] ([yshift=-3mm]ready.west) -| ++(-1.2,0) |- node[edgelab, pos=0.75, above]{\usref{US-30}} (inter.east);
-  \node[state=dgEnd]   (buyb)  at (-5.4, -6.1) {\textbf{รับซื้อคืนแล้ว}\\[-1pt]\scriptsize เครื่องเข้าเป็นแถวใหม่};
-  \draw[->] (sold.west) -- node[edgelab, above]{ร้านรับซื้อคืน} node[edgelab, below]{\usref{US-35}} (buyb.east);
-  \draw[->] ([xshift=-3mm]sold.north) -- node[edgelab, left=2pt, align=right]{ยกเลิกบิล\\\usref{US-12}} ([xshift=-3mm]ready.south);
+  \draw[->] ([xshift=-3mm]sold.north) -- node[edgelab, left=2pt, align=right]{ยกเลิกบิล\\\usref{US-10}} ([xshift=-3mm]ready.south);
 \end{tikzpicture}
