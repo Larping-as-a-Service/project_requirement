@@ -1,0 +1,409 @@
+erDiagram
+    %% ================= USERS / ROLES =================
+    users {
+        int id PK
+        string name
+        string username UK
+        string password_hash
+        bool is_active
+        datetime created_at
+    }
+    roles {
+        int id PK
+        string name "staff / manager"
+    }
+    permissions {
+        int id PK
+        string code UK "view_cost / view_vat / view_credit / manage_staff ..."
+        string description
+    }
+    role_permissions {
+        int role_id PK, FK
+        int permission_id PK, FK
+    }
+    user_branches {
+        int user_id PK, FK
+        int branch_id PK, FK
+        int role_id FK
+    }
+    Branches {
+        int id PK
+        string name
+    }
+    Customers {
+        int id PK
+        string name
+        string contact
+        string address
+    }
+
+    %% ================= CATALOG / STOCK =================
+    Brands {
+        int ID PK
+        string name
+    }
+    ProductModels {
+        int ProductModelId PK
+        int brand_id FK
+        string name
+        json specs
+        int default_warranty_months
+    }
+    Products {
+        int id PK
+        enum tracking "serial / quantity"
+        int ProductModelId FK
+        string name
+        int located_at FK "Branches.id"
+        string sku
+        json attributes
+        decimal price "ราคาขาย"
+        decimal cost "ต้นทุน (manager เท่านั้น)"
+    }
+    SerialProduct {
+        int Id PK
+        int productId FK
+        enum tracking "serial"
+        string serialNo UK
+        enum status "available / pending_transfer / sold / in_claim / audit_missing"
+    }
+    QuantityProduct {
+        int productId PK, FK
+        enum tracking "quantity"
+        int available
+        int in_transit "จำนวนที่กำลังโอน รออนุมัติ"
+    }
+    warranties {
+        int Id PK
+        int serialProductId FK
+        datetime actived_at
+        int actived_by FK
+        int warranty_months
+        datetime voided_at
+        string void_reason
+    }
+
+    %% ================= TRANSFER =================
+    StockMovements {
+        int Id PK
+        int from FK "Branches.id"
+        int to FK "Branches.id"
+        int request_transform_by FK
+        datetime request_transform_at
+        enum status "pending / accepted / rejected (สถานะล่าสุด)"
+    }
+    ItemMovements {
+        int id PK
+        int stock_movements_id FK
+        int productId FK
+        enum tracking
+        int serial_product_id FK "ถ้าเป็นของ serial"
+        int qty "ถ้าเป็นของ quantity"
+        int received_scanned_by FK
+        datetime received_scanned_at
+        enum received_result "ok / missing / extra"
+    }
+    StockMovementStatus {
+        int id PK
+        int stock_movements_id FK
+        enum action "accept / reject"
+        string note
+        string evidence "หลักฐานตอน reject"
+        int act_by FK
+        datetime act_at
+    }
+
+    %% ================= SELL =================
+    SoldSatements {
+        int id PK
+        int located_at FK
+        int customer_id FK
+        string detail
+        decimal total
+        decimal vat_rate
+        decimal vat_amount
+        int sold_by FK
+        datetime sold_at
+    }
+    SoldProducts {
+        int id PK
+        int SoldSatementId FK
+        int productId FK
+        enum tracking
+        int serial_product_id FK
+        int qty
+        decimal sell_price
+        decimal cost "ต้นทุน ณ ตอนขาย"
+    }
+    PaymentStatements {
+        int id PK
+        int SoldProductId FK "ชี้ไป SoldSatements.id"
+        enum kind "cash / transfer / card / installment"
+        decimal amount
+        datetime paid_at
+        int received_by FK
+    }
+
+    %% ================= INSTALLMENT =================
+    ContractPartners {
+        int id PK
+        string name
+        int credit_cycle
+    }
+    InstallmentContracts {
+        int id PK
+        int SoldProductId FK
+        int customer_id FK
+        int ContractPartnerId FK
+        string witness_contact
+        string witness_address
+        int owner_contract FK
+        decimal price
+        decimal interest
+        datetime start_at
+        decimal payment_amount_per_pay
+        int payment_cycle
+        datetime end_at
+        enum status "active / closed / default"
+    }
+    InstallmentPayments {
+        int id PK
+        int InstallmentContractId FK
+        decimal amount
+        datetime paid_at
+        int received_by FK
+    }
+
+    %% ================= PROMOTION =================
+    PromotionHierarchy {
+        int id PK
+        string name
+        int pirority
+    }
+    Promotions {
+        int Id PK
+        string name
+        int promotion_hierarchy_id FK
+        enum discount_type "percent / amount"
+        decimal discount_value
+        decimal min_spend
+        decimal max_discount
+        datetime start_at
+        datetime end_at
+    }
+    participating_products {
+        int id PK
+        int ProductModelId FK
+        int promotion_id FK
+    }
+    UsedPromotion {
+        int id PK
+        int SoldSatementId FK "โปรระดับบิล"
+        int SoldProductId FK "โปรระดับสินค้า (nullable)"
+        int promotion_id FK
+        decimal discount_amount
+    }
+
+    %% ================= RECEIVE (ซื้อเข้า) =================
+    ReceivedProductStatements {
+        int id PK
+        int located_at FK
+        string evidence
+        int Received_by FK
+        datetime Received_at
+    }
+    ReceivedProducts {
+        int id PK
+        int ReceivedProductStatement_id FK
+        int product_id FK
+        enum tracking
+        string name
+        int qty
+        decimal price "ต้นทุนที่ซื้อเข้า"
+    }
+
+    %% ================= CLAIM =================
+    ClaimPartners {
+        int id PK
+        string name
+        string contact
+    }
+    ClaimedProductstatements {
+        int id PK
+        enum claim_type "exchange / repair"
+        int customer_id FK
+        int SoldProductId FK
+        int serial_product_id FK "เครื่องที่ลูกค้าเอามาเคลม"
+        int warranty_id FK
+        int replacement_product_id FK "เครื่องใหม่ที่ให้ลูกค้า (exchange)"
+        int claimPartner_id FK
+        string ref
+        string note
+        enum status "received_from_customer / sent_to_partner / returned / closed"
+        int obtained_by FK "คนรับจากลูกค้า"
+        datetime claimed_at
+        datetime sent_at
+        datetime returned_at
+        int returned_received_by FK "คนรับของคืนจาก partner"
+        int location_at FK
+    }
+
+    %% ================= AUDIT =================
+    audit_log {
+        int id PK
+        int branch_id FK
+        enum status "open / closed"
+        int audited_by FK
+        datetime audited_at
+        datetime closed_at
+    }
+    AudittedProduct {
+        int id PK
+        int audit_Id FK
+        int product_id FK
+        enum tracking
+        int serial_product_id FK
+        int expected_qty
+        int counted_qty
+        enum result "found / missing / unexpected"
+        int scanned_by FK
+        datetime scanned_at
+    }
+
+    %% ================= BALANCE / CLOSING =================
+    balance {
+        int id PK
+        int located_at FK
+        enum ref_type "sale / installment / pawn / pawn_payment / claim / other"
+        int ref_id
+        string evidence
+        decimal amount
+        int summary_id FK "null = ยังไม่ปิดยอด"
+        datetime logged_at
+        int logged_by FK
+    }
+    Summary {
+        int id PK
+        int branch_id FK
+        datetime period_start
+        datetime period_end
+        decimal expected_amount
+        decimal got_amount
+        decimal diff
+        datetime summary_at
+        int summary_by FK
+    }
+
+    %% ================= PAWN =================
+    PawnedItems {
+        int Id PK
+        string serialNo
+        enum status "pawned / redeemed / forfeited / moved_to_stock"
+        string name
+        string sku
+        json attributes
+        decimal price
+    }
+    PawnContracts {
+        int id PK
+        int PawneditemId FK
+        int customer_id FK
+        string witness_contact
+        string witness_address
+        int owner_contract FK
+        int obtained_by FK
+        decimal price
+        decimal interest
+        datetime start_at
+        decimal payment_amount_per_pay
+        int payment_cycle
+        datetime end_at
+        enum status "active / redeemed / forfeited"
+        int forfeit_approved_by FK
+        datetime forfeit_approved_at
+        int product_id FK "Products ที่สร้างหลังหลุดจำนำ"
+        int location_Pawned_at FK
+    }
+    PawnPayments {
+        int id PK
+        int PawnContractId FK
+        enum kind "interest / redeem"
+        decimal amount
+        datetime paid_at
+        int received_by FK
+    }
+
+    %% ================= RELATIONSHIPS =================
+    roles ||--o{ role_permissions : "has"
+    permissions ||--o{ role_permissions : "granted"
+    users ||--o{ user_branches : "works_at"
+    Branches ||--o{ user_branches : "has_staff"
+    roles ||--o{ user_branches : "as_role"
+
+    Brands ||--o{ ProductModels : "makes"
+    ProductModels ||--o{ Products : "instance_of"
+    Branches ||--o{ Products : "located_at"
+    Products ||--o{ SerialProduct : "serial_units"
+    Products ||--o| QuantityProduct : "quantity_stock"
+    SerialProduct ||--o{ warranties : "covered_by"
+
+    Branches ||--o{ StockMovements : "from"
+    Branches ||--o{ StockMovements : "to"
+    users ||--o{ StockMovements : "requested"
+    StockMovements ||--|{ ItemMovements : "contains"
+    Products ||--o{ ItemMovements : "moved"
+    SerialProduct |o--o{ ItemMovements : "moved_unit"
+    StockMovements ||--o{ StockMovementStatus : "history"
+    users ||--o{ StockMovementStatus : "acted"
+
+    Branches ||--o{ SoldSatements : "sold_at"
+    Customers |o--o{ SoldSatements : "buys"
+    users ||--o{ SoldSatements : "sold_by"
+    SoldSatements ||--|{ SoldProducts : "lines"
+    Products ||--o{ SoldProducts : "sold"
+    SerialProduct |o--o{ SoldProducts : "sold_unit"
+    SoldSatements ||--o{ PaymentStatements : "paid_by"
+
+    SoldProducts ||--o| InstallmentContracts : "financed_by"
+    Customers ||--o{ InstallmentContracts : "signs"
+    ContractPartners |o--o{ InstallmentContracts : "partner"
+    InstallmentContracts ||--o{ InstallmentPayments : "payments"
+
+    PromotionHierarchy ||--o{ Promotions : "groups"
+    Promotions ||--o{ participating_products : "applies_to"
+    ProductModels ||--o{ participating_products : "included"
+    Promotions ||--o{ UsedPromotion : "used"
+    SoldSatements ||--o{ UsedPromotion : "bill_discount"
+    SoldProducts |o--o{ UsedPromotion : "item_discount"
+
+    Branches ||--o{ ReceivedProductStatements : "received_at"
+    users ||--o{ ReceivedProductStatements : "received_by"
+    ReceivedProductStatements ||--|{ ReceivedProducts : "lines"
+    Products ||--o{ ReceivedProducts : "stocked"
+
+    Customers ||--o{ ClaimedProductstatements : "claims"
+    SoldProducts ||--o{ ClaimedProductstatements : "claimed_sale"
+    SerialProduct ||--o{ ClaimedProductstatements : "claimed_unit"
+    SerialProduct |o--o{ ClaimedProductstatements : "replacement"
+    warranties |o--o{ ClaimedProductstatements : "under"
+    ClaimPartners |o--o{ ClaimedProductstatements : "handled_by"
+    Branches ||--o{ ClaimedProductstatements : "location"
+
+    Branches ||--o{ audit_log : "audited"
+    users ||--o{ audit_log : "audited_by"
+    audit_log ||--o{ AudittedProduct : "scans"
+    Products ||--o{ AudittedProduct : "checked"
+    SerialProduct |o--o{ AudittedProduct : "checked_unit"
+
+    Branches ||--o{ balance : "ledger"
+    users ||--o{ balance : "logged_by"
+    Summary ||--o{ balance : "closes"
+    Branches ||--o{ Summary : "closing"
+    users ||--o{ Summary : "summary_by"
+
+    PawnedItems ||--|| PawnContracts : "pledged"
+    Customers ||--o{ PawnContracts : "pawns"
+    users ||--o{ PawnContracts : "obtained_by"
+    Branches ||--o{ PawnContracts : "location"
+    PawnContracts |o--o| Products : "forfeited_into"
+    PawnContracts ||--o{ PawnPayments : "payments"

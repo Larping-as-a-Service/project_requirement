@@ -7,6 +7,8 @@
 \setmainfont{Laksaman}[Script=Thai, Scale=1.15]
 \setsansfont{Laksaman}[Script=Thai, Scale=1.15]
 \setmonofont{Tlwg Mono}[Script=Thai, Scale=0.95]
+
+\newfontfamily\thaimono{Tlwg Typo}[Script=Thai, Scale=0.95] % ใช้ในภาคผนวกโค้ด ER ที่มีภาษาไทย
 \linespread{1.15}
 
 % ---------- แพ็กเกจ ----------
@@ -20,6 +22,7 @@
 \usepackage{xltabular} % tabularx that breaks across pages
 \usepackage{enumitem}
 \usepackage{listings}
+\usepackage{fancyvrb}          % โค้ดที่มีภาษาไทย (listings วางสระไทยผิดที่)
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage{amssymb}

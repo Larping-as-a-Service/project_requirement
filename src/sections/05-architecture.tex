@@ -25,7 +25,7 @@
 
 \subsection{API (สรุป)}
 ทุก endpoint ยกเว้น \code{/health} และ \code{/auth/login} ต้องส่ง JWT
-และตรวจสิทธิ์ตามบทบาทที่ผู้ใช้มีในสาขาที่ทำรายการ (FR-035)
+และตรวจสิทธิ์ตามบทบาทที่ผู้ใช้มีในสาขาที่ทำรายการ (FR-023)
 
 \begin{xltabular}{\linewidth}{L{1.5cm} L{5.8cm} X L{2.3cm}}
   \toprule
@@ -53,59 +53,37 @@
   POST & \code{/users} & สร้างบัญชีพนักงาน (US-05, US-06) & Owner, manager \\
   PATCH & \code{/users/:id} & แก้ไขหรือปิดบัญชี (US-05, US-06) & Owner, manager \\
   \multicolumn{4}{l}{\textit{รับสินค้าและ stock}} \\
-  GET & \code{/items} & ข้อมูลหลักของสินค้า (ขอบเขตข้อ~\ref{sec:scope}) & ทุกบทบาท \\
-  POST & \code{/items} & เพิ่มรุ่นสินค้า ราคาขาย บาร์โค้ด ระยะประกัน (US-34) & head\_manager \\
-  PATCH & \code{/items/:id} & แก้ไขราคาขาย กำไรขั้นต่ำ หรือปิดการขายรุ่นสินค้า (US-34) & head\_manager \\
-  GET & \code{/suppliers} & รายการ supplier สำหรับเลือกตอนรับสินค้า & ทุกบทบาท \\
-  POST & \code{/suppliers} & เพิ่ม supplier & Owner, manager \\
-  PATCH & \code{/suppliers/:id} & แก้ไขหรือปิด supplier & Owner, manager \\
-  GET & \code{/receipts} & ค้นหาใบรับ กรองใบค้างจ่ายและใกล้ครบกำหนด (US-07) & Owner, manager \\
-  POST & \code{/receipts} & เปิดใบรับสินค้าพร้อมข้อมูลใบส่งของ (US-07) & warehouse\_staff \\
-  POST & \code{/receipts/:id/items} & สแกน IMEI หรือบาร์โค้ดเข้าใบรับ และติดแท็กของแถม (US-07, US-26) & warehouse\_staff \\
-  PUT & \code{/receipts/:id/tax-invoice} & บันทึกใบกำกับภาษีซื้อ (US-07) & warehouse\_staff \\
-  POST & \code{/receipts/:id/payment} & บันทึกจ่ายเงิน supplier (US-08) & Owner \\
-  GET & \code{/stock} & stock แยกตามรุ่น สาขา สถานะ ที่เก็บ (US-11) & ทุกบทบาท \\
-  POST & \code{/stock-withdrawals} & เบิกสินค้าจากคลังไปหน้าร้าน (US-09) & branch\_staff \\
-  POST & \code{/transfers} & สร้างคำขอโอนหรือใบส่งจากคลังกลาง (US-10) & branch\_staff, warehouse\_staff \\
-  POST & \code{/transfers/:id/send} & ยืนยันส่งของ (US-10) & branch\_staff, warehouse\_staff \\
-  POST & \code{/transfers/:id/receive} & ยืนยันรับของ (US-10) & branch\_staff \\
-  GET & \code{/devices/:serial\_no} & สถานะและประวัติของเครื่องจาก IMEI (US-11) & ทุกบทบาท \\
+  GET & \code{/products} & ข้อมูลสินค้าแยกตามสาขา (ขอบเขตข้อ~\ref{sec:scope}) & ทุกบทบาท \\
+  POST & \code{/products} & เพิ่มสินค้า ราคาขาย ต้นทุน และ SKU (US-22) & head\_manager \\
+  PATCH & \code{/products/:id} & แก้ไขราคาขายหรือต้นทุน (US-22) & head\_manager \\
+  GET & \code{/receipts} & ค้นหาใบรับ (US-07) & Owner, manager \\
+  POST & \code{/receipts} & เปิดใบรับสินค้าพร้อมรูปใบส่งของ (US-07) & warehouse\_staff \\
+  POST & \code{/receipts/:id/items} & สแกน IMEI หรือบาร์โค้ดเข้าใบรับ (US-07) & warehouse\_staff \\
+  GET & \code{/stock} & stock แยกตามรุ่น สาขา และสถานะ (US-09) & ทุกบทบาท \\
+  POST & \code{/transfers} & สร้างคำขอโอนหรือใบส่งจากคลังกลาง (US-08) & branch\_staff, warehouse\_staff \\
+  POST & \code{/transfers/:id/send} & ยืนยันส่งของ (US-08) & branch\_staff, warehouse\_staff \\
+  POST & \code{/transfers/:id/receive} & ยืนยันรับของ (US-08) & branch\_staff \\
+  GET & \code{/devices/:serialNo} & สถานะและประวัติของเครื่องจาก IMEI (US-09) & ทุกบทบาท \\
   \multicolumn{4}{l}{\textit{ขายและรับชำระเงิน}} \\
-  POST & \code{/sales} & เปิดบิลขาย รวมบิลขายให้ หจก. อื่น (US-12, US-30) & branch\_staff \\
-  POST & \code{/sales/:id/items} & สแกนสินค้าเข้าบิล เลือกโปร และใส่ของแถม (US-12, US-22, US-26) & branch\_staff \\
-  POST & \code{/sales/:id/approval-requests} & ขออนุมัติส่วนลดเกินวงเงินหรือกำไรต่ำ (US-13, US-27) & branch\_staff \\
-  POST & \code{/approvals/:id/approve} & อนุมัติส่วนลดหรือกำไรต่ำ (US-13, US-27) & manager, head\_manager \\
-  POST & \code{/approvals/:id/reject} & ปฏิเสธพร้อมเหตุผล (US-13, US-27) & manager, head\_manager \\
-  POST & \code{/sales/:id/promptpay-qr} & สร้าง QR PromptPay ที่มียอดเงิน (US-14) & branch\_staff \\
-  POST & \code{/sales/:id/payments} & รับชำระ แบ่งได้หลายช่องทาง และรับชำระบิลเครดิตภายหลัง (US-14, US-36) & branch\_staff \\
-  POST & \code{/sales/:id/close} & ปิดบิล (US-12, US-14) & branch\_staff \\
-  POST & \code{/daily-closings} & ปิดยอดเงินประจำวัน (US-15) & manager \\
+  POST & \code{/sales} & เปิดบิลขาย (US-10) & branch\_staff \\
+  POST & \code{/sales/:id/items} & สแกนสินค้าเข้าบิลและเลือกโปร (US-10, US-16) & branch\_staff \\
+  POST & \code{/sales/:id/promptpay-qr} & สร้าง QR PromptPay ที่มียอดเงิน (US-11) & branch\_staff \\
+  POST & \code{/sales/:id/payments} & รับชำระ แบ่งได้หลายช่องทาง (US-11) & branch\_staff \\
+  POST & \code{/sales/:id/close} & ปิดบิล (US-10, US-11) & branch\_staff \\
+  POST & \code{/summaries} & ปิดยอดเงินประจำวัน (US-12) & manager \\
   \multicolumn{4}{l}{\textit{ผ่อนชำระ}} \\
-  POST & \code{/sale-payments/:id/finance-settled} & บันทึกว่าบริษัทไฟแนนซ์โอนเงินให้ร้านแล้ว (US-16) & manager \\
+  POST & \code{/sale-payments/:id/finance-settled} & บันทึกว่าบริษัทไฟแนนซ์โอนเงินให้ร้านแล้ว (US-13) & manager \\
   \multicolumn{4}{l}{\textit{Claim}} \\
-  POST & \code{/claims} & เปิดใบ claim หลังตรวจประกัน (US-17) & branch\_staff \\
-  GET & \code{/claims} & ค้นหาใบ claim (US-17) & branch\_staff \\
-  PATCH & \code{/claims/:id} & ส่ง supplier รับคืน หรือปิดใบ claim (US-18) & branch\_staff \\
-  \multicolumn{4}{l}{\textit{ภาษีและประวัติ}} \\
-  POST & \code{/tax-invoices} & ออกใบกำกับภาษีจากบิล (US-19) & branch\_staff \\
-  POST & \code{/tax-invoices/:id/void} & ยกเลิกใบกำกับภาษีพร้อมเหตุผล (US-19) & branch\_staff \\
-  GET & \code{/reports/vat?company\_id=} & รายงานภาษีรายเดือน ต้องระบุ หจก. และ export (US-20) & Owner \\
-  GET & \code{/audit-logs} & ค้นหาประวัติการทำรายการ (US-21) & Owner \\
-  \multicolumn{4}{l}{\textit{หจก. ลูกค้า คู่ค้า โปร และรายงาน}} \\
-  GET, POST, PATCH & \code{/companies} & ข้อมูล หจก. (US-24) & Owner \\
-  GET, POST, DELETE & \code{/users/:id/roles} & กำหนดบทบาทรายสาขา (US-33) & Owner, manager (เฉพาะสาขาตัวเอง) \\
-  GET, POST, PATCH & \code{/customers} & ค้นหาด้วยเบอร์ สร้างและแก้ข้อมูลลูกค้า (US-25) & branch\_staff ขึ้นไป \\
-  GET & \code{/stock-balances} & stock อุปกรณ์เสริมแยกสาขา ตำแหน่ง และแท็กแถม (FR-026) & ทุกบทบาท \\
-  GET, POST, PATCH & \code{/partners} & รายชื่อธนาคาร ไฟแนนซ์ ค่าย พาร์ทเนอร์ (US-28) & Owner (GET ทุกบทบาท) \\
-  GET, POST, PATCH & \code{/promotions} & จัดการโปรโมชั่น (US-23) & head\_manager (GET ทุกบทบาท) \\
-  POST & \code{/sales/:id/void} & ยกเลิกบิลพร้อมเหตุผล (FR-024) & manager \\
-  POST & \code{/receipts/:id/void} & ยกเลิกใบรับพร้อมเหตุผล (FR-024) & Owner \\
-  GET, PUT & \code{/branch-targets} & เป้ายอดขายรายเดือนของสาขา (US-31) & head\_manager (GET: manager) \\
-  GET, POST & \code{/partner-incentives} & เงินคืนและค่าคอมจากคู่ค้า (US-32) & Owner \\
-  GET & \code{/reports/staff-sales} & ยอดขายรายพนักงานและเป้าสาขา (US-29) & Owner, head\_manager, manager \\
-  GET & \code{/reports/finance-receivables} & ลูกหนี้ไฟแนนซ์แยกบริษัท (US-28) & Owner \\
-  GET & \code{/reports/customer-receivables} & ยอดค้างรับของลูกค้าขายส่ง แยกครบกำหนดและเลยกำหนด (US-36) & manager, Owner \\
-  PATCH & \code{/customers/:id/credit} & ตั้งลูกค้าขายส่ง วงเงิน และจำนวนวันเครดิต (US-36) & manager \\
-  POST & \code{/buybacks} & สร้างใบรับซื้อเครื่องมือสองจากลูกค้า (US-35) & branch\_staff \\
-  POST & \code{/buybacks/:id/approve} & อนุมัติใบรับซื้อที่เกินวงเงิน (US-35) & manager \\
+  POST & \code{/claims} & เปิดใบ claim หลังตรวจประกัน (US-14) & branch\_staff \\
+  GET & \code{/claims} & ค้นหาใบ claim (US-14) & branch\_staff \\
+  PATCH & \code{/claims/:id} & ส่ง supplier รับคืน หรือปิดใบ claim (US-15) & branch\_staff \\
+  \multicolumn{4}{l}{\textit{ลูกค้า คู่ค้า โปร และรายงาน}} \\
+  GET, POST, DELETE & \code{/users/:id/roles} & กำหนดบทบาทรายสาขา (US-21) & Owner, manager (เฉพาะสาขาตัวเอง) \\
+  GET, POST, PATCH & \code{/customers} & ค้นหาด้วยเบอร์ สร้างและแก้ข้อมูลลูกค้า (US-18) & branch\_staff ขึ้นไป \\
+  GET & \code{/quantity-stock} & stock อุปกรณ์เสริมแยกสาขา (FR-019) & ทุกบทบาท \\
+  GET, POST, PATCH & \code{/partners} & รายชื่อคู่ค้าสัญญาและคู่ค้า claim (US-19) & Owner (GET ทุกบทบาท) \\
+  GET, POST, PATCH & \code{/promotions} & จัดการโปรโมชั่น (US-17) & head\_manager (GET ทุกบทบาท) \\
+  POST & \code{/sales/:id/void} & ยกเลิกบิลพร้อมเหตุผล (FR-018) & manager \\
+  GET & \code{/reports/staff-sales} & ยอดขายรายพนักงาน (US-20) & Owner, head\_manager, manager \\
+  GET & \code{/reports/finance-receivables} & ลูกหนี้ไฟแนนซ์แยกบริษัท (US-19) & Owner \\
 \end{xltabular}

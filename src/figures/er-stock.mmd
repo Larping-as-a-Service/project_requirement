@@ -1,0 +1,183 @@
+erDiagram
+    users {
+        int id PK
+        string name
+        string username UK
+        string password_hash
+        bool is_active
+        datetime created_at
+    }
+    roles {
+        int id PK
+        string name "staff / manager"
+    }
+    permissions {
+        int id PK
+        string code UK "view_cost / view_vat / view_credit / manage_staff ..."
+        string description
+    }
+    role_permissions {
+        int role_id PK, FK
+        int permission_id PK, FK
+    }
+    user_branches {
+        int user_id PK, FK
+        int branch_id PK, FK
+        int role_id FK
+    }
+    Branches {
+        int id PK
+        string name
+    }
+    Brands {
+        int ID PK
+        string name
+    }
+    ProductModels {
+        int ProductModelId PK
+        int brand_id FK
+        string name
+        json specs
+        int default_warranty_months
+    }
+    Products {
+        int id PK
+        enum tracking "serial / quantity"
+        int ProductModelId FK
+        string name
+        int located_at FK "Branches.id"
+        string sku
+        json attributes
+        decimal price "ราคาขาย"
+        decimal cost "ต้นทุน (manager เท่านั้น)"
+    }
+    SerialProduct {
+        int Id PK
+        int productId FK
+        enum tracking "serial"
+        string serialNo UK
+        enum status "available / pending_transfer / sold / in_claim / audit_missing"
+    }
+    QuantityProduct {
+        int productId PK, FK
+        enum tracking "quantity"
+        int available
+        int in_transit "จำนวนที่กำลังโอน รออนุมัติ"
+    }
+    warranties {
+        int Id PK
+        int serialProductId FK
+        datetime actived_at
+        int actived_by FK
+        int warranty_months
+        datetime voided_at
+        string void_reason
+    }
+    StockMovements {
+        int Id PK
+        int from FK "Branches.id"
+        int to FK "Branches.id"
+        int request_transform_by FK
+        datetime request_transform_at
+        enum status "pending / accepted / rejected (สถานะล่าสุด)"
+    }
+    ItemMovements {
+        int id PK
+        int stock_movements_id FK
+        int productId FK
+        enum tracking
+        int serial_product_id FK "ถ้าเป็นของ serial"
+        int qty "ถ้าเป็นของ quantity"
+        int received_scanned_by FK
+        datetime received_scanned_at
+        enum received_result "ok / missing / extra"
+    }
+    StockMovementStatus {
+        int id PK
+        int stock_movements_id FK
+        enum action "accept / reject"
+        string note
+        string evidence "หลักฐานตอน reject"
+        int act_by FK
+        datetime act_at
+    }
+    ReceivedProductStatements {
+        int id PK
+        int located_at FK
+        string evidence
+        int Received_by FK
+        datetime Received_at
+    }
+    ReceivedProducts {
+        int id PK
+        int ReceivedProductStatement_id FK
+        int product_id FK
+        enum tracking
+        string name
+        int qty
+        decimal price "ต้นทุนที่ซื้อเข้า"
+    }
+    audit_log {
+        int id PK
+        int branch_id FK
+        enum status "open / closed"
+        int audited_by FK
+        datetime audited_at
+        datetime closed_at
+    }
+    AudittedProduct {
+        int id PK
+        int audit_Id FK
+        int product_id FK
+        enum tracking
+        int serial_product_id FK
+        int expected_qty
+        int counted_qty
+        enum result "found / missing / unexpected"
+        int scanned_by FK
+        datetime scanned_at
+    }
+    roles ||--o{ role_permissions : "has"
+    permissions ||--o{ role_permissions : "granted"
+    users ||--o{ user_branches : "works_at"
+    Branches ||--o{ user_branches : "has_staff"
+    roles ||--o{ user_branches : "as_role"
+    Brands ||--o{ ProductModels : "makes"
+    ProductModels ||--o{ Products : "instance_of"
+    Branches ||--o{ Products : "located_at"
+    Products ||--o{ SerialProduct : "serial_units"
+    Products ||--o| QuantityProduct : "quantity_stock"
+    SerialProduct ||--o{ warranties : "covered_by"
+    Branches ||--o{ StockMovements : "from"
+    Branches ||--o{ StockMovements : "to"
+    users ||--o{ StockMovements : "requested"
+    StockMovements ||--|{ ItemMovements : "contains"
+    Products ||--o{ ItemMovements : "moved"
+    SerialProduct |o--o{ ItemMovements : "moved_unit"
+    StockMovements ||--o{ StockMovementStatus : "history"
+    users ||--o{ StockMovementStatus : "acted"
+    Branches ||--o{ SoldSatements : "sold_at"
+    users ||--o{ SoldSatements : "sold_by"
+    Products ||--o{ SoldProducts : "sold"
+    SerialProduct |o--o{ SoldProducts : "sold_unit"
+    ProductModels ||--o{ participating_products : "included"
+    Branches ||--o{ ReceivedProductStatements : "received_at"
+    users ||--o{ ReceivedProductStatements : "received_by"
+    ReceivedProductStatements ||--|{ ReceivedProducts : "lines"
+    Products ||--o{ ReceivedProducts : "stocked"
+    SerialProduct ||--o{ ClaimedProductstatements : "claimed_unit"
+    SerialProduct |o--o{ ClaimedProductstatements : "replacement"
+    warranties |o--o{ ClaimedProductstatements : "under"
+    Branches ||--o{ ClaimedProductstatements : "location"
+    Branches ||--o{ audit_log : "audited"
+    users ||--o{ audit_log : "audited_by"
+    audit_log ||--o{ AudittedProduct : "scans"
+    Products ||--o{ AudittedProduct : "checked"
+    SerialProduct |o--o{ AudittedProduct : "checked_unit"
+    Branches ||--o{ balance : "ledger"
+    users ||--o{ balance : "logged_by"
+    Branches ||--o{ Summary : "closing"
+    users ||--o{ Summary : "summary_by"
+    users ||--o{ PawnContracts : "obtained_by"
+    Branches ||--o{ PawnContracts : "location"
+    PawnContracts |o--o| Products : "forfeited_into"

@@ -1,169 +1,141 @@
 erDiagram
-  customers {
-    int customer_id PK
-    varchar phone UK
-    varchar full_name
-    char tax_id
-    bool is_wholesale
-    numeric credit_limit
-    int credit_days
-  }
-  device_buybacks {
-    int buyback_id PK
-    varchar buyback_no UK
-    int branch_id FK
-    int customer_id FK
-    int item_id FK
-    int imported_item_id FK
-    numeric buy_price
-    varchar status
-    int bought_by FK
-    int approved_by FK
-  }
-  customer_addresses {
-    int address_id PK
-    int customer_id FK
-    text address_text
-  }
-  sales {
-    int sale_id PK
-    varchar sale_no UK
-    int branch_id FK
-    int customer_id FK
-    int sold_by FK
-    varchar status
-    varchar payment_term
-    date due_date
-    varchar payment_status
-    int voided_by FK
-  }
-  sold_items {
-    int sold_item_id PK
-    int sale_id FK
-    int item_id FK
-    int imported_item_id FK
-    int promotion_id FK
-    varchar line_type
-    numeric unit_price
-    numeric unit_cost
-    bool is_free
-  }
-  sale_approvals {
-    int approval_id PK
-    int sale_id FK
-    varchar approval_type
-    int requested_by FK
-    int approved_by FK
-    varchar status
-  }
-  promotions {
-    int promotion_id PK
-    int company_id FK
-    varchar source
-    int partner_id FK
-    varchar promo_type
-    int item_id FK
-    date start_date
-    date end_date
-  }
-  promotion_branches {
-    int promotion_id PK, FK
-    int branch_id PK, FK
-  }
-  partners {
-    int partner_id PK
-    varchar name
-    varchar partner_type
-  }
-  sim_sales {
-    int sim_sale_id PK
-    int sold_item_id FK, UK
-    int partner_id FK
-    varchar phone_number
-    int package_months
-  }
-  payment_channels {
-    int channel_id PK
-    varchar name
-  }
-  sale_payments {
-    int payment_id PK
-    int sale_id FK
-    int channel_id FK
-    int partner_id FK
-    numeric amount
-    numeric down_payment
-    varchar received_status
-  }
-  daily_closings {
-    int closing_id PK
-    int branch_id FK
-    date business_date
-  }
-  daily_closing_lines {
-    int closing_line_id PK
-    int closing_id FK
-    int channel_id FK
-    numeric expected_amount
-    numeric counted_amount
-  }
-  tax_invoices {
-    int invoice_id PK
-    int sale_id FK
-    int company_id FK
-    int branch_id FK
-    varchar invoice_no
-    int customer_id FK
-    int address_id FK
-    varchar status
-  }
-  claims {
-    int claim_id PK
-    int imported_item_id FK
-    int sale_id FK
-    int customer_id FK
-    varchar status
-  }
-  partner_incentives {
-    int incentive_id PK
-    int partner_id FK
-    int company_id FK
-    varchar incentive_type
-    date period_month
-    numeric amount
-  }
-  customers ||--o{ customer_addresses : has
-  customers |o--o{ sales : buys
-  branches ||--o{ sales : sells
-  users ||--o{ sales : makes
-  sales ||--|{ sold_items : contains
-  items ||--o{ sold_items : sold
-  imported_items |o--o{ sold_items : sold
-  promotions |o--o{ sold_items : applied
-  sales ||--o{ sale_approvals : needs
-  users |o--o{ sale_approvals : approves
-  companies ||--o{ promotions : runs
-  partners |o--o{ promotions : sponsors
-  promotions ||--o{ promotion_branches : at
-  branches ||--o{ promotion_branches : joins
-  sold_items ||--o| sim_sales : details
-  partners ||--o{ sim_sales : carrier
-  sales ||--o{ sale_payments : paid
-  payment_channels ||--o{ sale_payments : via
-  partners |o--o{ sale_payments : finances
-  branches ||--o{ daily_closings : closes
-  daily_closings ||--|{ daily_closing_lines : contains
-  payment_channels ||--o{ daily_closing_lines : per
-  sales ||--o{ tax_invoices : issues
-  companies ||--o{ tax_invoices : issuer
-  customers ||--o{ tax_invoices : billed
-  customer_addresses ||--o{ tax_invoices : at
-  imported_items ||--o{ claims : claimed
-  customers |o--o{ claims : owns
-  customers ||--o{ device_buybacks : sells
-  branches ||--o{ device_buybacks : buys
-  users ||--o{ device_buybacks : records
-  items ||--o{ device_buybacks : model
-  device_buybacks |o--o| imported_items : creates
-  partners ||--o{ partner_incentives : pays
-  companies ||--o{ partner_incentives : receives
+    Customers {
+        int id PK
+        string name
+        string contact
+        string address
+    }
+    SoldSatements {
+        int id PK
+        int located_at FK
+        int customer_id FK
+        string detail
+        decimal total
+        decimal vat_rate
+        decimal vat_amount
+        int sold_by FK
+        datetime sold_at
+    }
+    SoldProducts {
+        int id PK
+        int SoldSatementId FK
+        int productId FK
+        enum tracking
+        int serial_product_id FK
+        int qty
+        decimal sell_price
+        decimal cost "ต้นทุน ณ ตอนขาย"
+    }
+    PaymentStatements {
+        int id PK
+        int SoldProductId FK "ชี้ไป SoldSatements.id"
+        enum kind "cash / transfer / card / installment"
+        decimal amount
+        datetime paid_at
+        int received_by FK
+    }
+    ContractPartners {
+        int id PK
+        string name
+        int credit_cycle
+    }
+    InstallmentContracts {
+        int id PK
+        int SoldProductId FK
+        int customer_id FK
+        int ContractPartnerId FK
+        string witness_contact
+        string witness_address
+        int owner_contract FK
+        decimal price
+        decimal interest
+        datetime start_at
+        decimal payment_amount_per_pay
+        int payment_cycle
+        datetime end_at
+        enum status "active / closed / default"
+    }
+    InstallmentPayments {
+        int id PK
+        int InstallmentContractId FK
+        decimal amount
+        datetime paid_at
+        int received_by FK
+    }
+    PromotionHierarchy {
+        int id PK
+        string name
+        int pirority
+    }
+    Promotions {
+        int Id PK
+        string name
+        int promotion_hierarchy_id FK
+        enum discount_type "percent / amount"
+        decimal discount_value
+        decimal min_spend
+        decimal max_discount
+        datetime start_at
+        datetime end_at
+    }
+    participating_products {
+        int id PK
+        int ProductModelId FK
+        int promotion_id FK
+    }
+    UsedPromotion {
+        int id PK
+        int SoldSatementId FK "โปรระดับบิล"
+        int SoldProductId FK "โปรระดับสินค้า (nullable)"
+        int promotion_id FK
+        decimal discount_amount
+    }
+    ClaimPartners {
+        int id PK
+        string name
+        string contact
+    }
+    ClaimedProductstatements {
+        int id PK
+        enum claim_type "exchange / repair"
+        int customer_id FK
+        int SoldProductId FK
+        int serial_product_id FK "เครื่องที่ลูกค้าเอามาเคลม"
+        int warranty_id FK
+        int replacement_product_id FK "เครื่องใหม่ที่ให้ลูกค้า (exchange)"
+        int claimPartner_id FK
+        string ref
+        string note
+        enum status "received_from_customer / sent_to_partner / returned / closed"
+        int obtained_by FK "คนรับจากลูกค้า"
+        datetime claimed_at
+        datetime sent_at
+        datetime returned_at
+        int returned_received_by FK "คนรับของคืนจาก partner"
+        int location_at FK
+    }
+    Branches ||--o{ SoldSatements : "sold_at"
+    Customers |o--o{ SoldSatements : "buys"
+    users ||--o{ SoldSatements : "sold_by"
+    SoldSatements ||--|{ SoldProducts : "lines"
+    Products ||--o{ SoldProducts : "sold"
+    SerialProduct |o--o{ SoldProducts : "sold_unit"
+    SoldSatements ||--o{ PaymentStatements : "paid_by"
+    SoldProducts ||--o| InstallmentContracts : "financed_by"
+    Customers ||--o{ InstallmentContracts : "signs"
+    ContractPartners |o--o{ InstallmentContracts : "partner"
+    InstallmentContracts ||--o{ InstallmentPayments : "payments"
+    PromotionHierarchy ||--o{ Promotions : "groups"
+    Promotions ||--o{ participating_products : "applies_to"
+    ProductModels ||--o{ participating_products : "included"
+    Promotions ||--o{ UsedPromotion : "used"
+    SoldSatements ||--o{ UsedPromotion : "bill_discount"
+    SoldProducts |o--o{ UsedPromotion : "item_discount"
+    Customers ||--o{ ClaimedProductstatements : "claims"
+    SoldProducts ||--o{ ClaimedProductstatements : "claimed_sale"
+    SerialProduct ||--o{ ClaimedProductstatements : "claimed_unit"
+    SerialProduct |o--o{ ClaimedProductstatements : "replacement"
+    warranties |o--o{ ClaimedProductstatements : "under"
+    ClaimPartners |o--o{ ClaimedProductstatements : "handled_by"
+    Branches ||--o{ ClaimedProductstatements : "location"
+    Customers ||--o{ PawnContracts : "pawns"

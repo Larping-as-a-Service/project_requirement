@@ -1,0 +1,71 @@
+erDiagram
+    balance {
+        int id PK
+        int located_at FK
+        enum ref_type "sale / installment / pawn / pawn_payment / claim / other"
+        int ref_id
+        string evidence
+        decimal amount
+        int summary_id FK "null = ยังไม่ปิดยอด"
+        datetime logged_at
+        int logged_by FK
+    }
+    Summary {
+        int id PK
+        int branch_id FK
+        datetime period_start
+        datetime period_end
+        decimal expected_amount
+        decimal got_amount
+        decimal diff
+        datetime summary_at
+        int summary_by FK
+    }
+    PawnedItems {
+        int Id PK
+        string serialNo
+        enum status "pawned / redeemed / forfeited / moved_to_stock"
+        string name
+        string sku
+        json attributes
+        decimal price
+    }
+    PawnContracts {
+        int id PK
+        int PawneditemId FK
+        int customer_id FK
+        string witness_contact
+        string witness_address
+        int owner_contract FK
+        int obtained_by FK
+        decimal price
+        decimal interest
+        datetime start_at
+        decimal payment_amount_per_pay
+        int payment_cycle
+        datetime end_at
+        enum status "active / redeemed / forfeited"
+        int forfeit_approved_by FK
+        datetime forfeit_approved_at
+        int product_id FK "Products ที่สร้างหลังหลุดจำนำ"
+        int location_Pawned_at FK
+    }
+    PawnPayments {
+        int id PK
+        int PawnContractId FK
+        enum kind "interest / redeem"
+        decimal amount
+        datetime paid_at
+        int received_by FK
+    }
+    Branches ||--o{ balance : "ledger"
+    users ||--o{ balance : "logged_by"
+    Summary ||--o{ balance : "closes"
+    Branches ||--o{ Summary : "closing"
+    users ||--o{ Summary : "summary_by"
+    PawnedItems ||--|| PawnContracts : "pledged"
+    Customers ||--o{ PawnContracts : "pawns"
+    users ||--o{ PawnContracts : "obtained_by"
+    Branches ||--o{ PawnContracts : "location"
+    PawnContracts |o--o| Products : "forfeited_into"
+    PawnContracts ||--o{ PawnPayments : "payments"
