@@ -513,9 +513,9 @@
   \item \textbf{ชื่อไม่สม่ำเสมอ:} มีทั้ง snake\_case และ CamelCase รวมถึงคำที่สะกดผิด เช่น \code{SoldSatements}, \code{AudittedProduct}, \code{ClaimedProductstatements}, \code{pirority}, \code{actived\_at}, \code{request\_transform\_by} \ph{จะแก้ก่อนเริ่มเขียนโค้ดหรือไม่}
   \item \textbf{\code{PaymentStatements.SoldProductId}:} ชี้ไป \code{SoldSatements.id} ตามหมายเหตุใน ER แต่ชื่อฟิลด์เหมือนชี้ไป \code{SoldProducts} \ph{เปลี่ยนชื่อเป็น SoldSatementId}
   \item \textbf{สินค้าแยกแถวตามสาขา:} เมื่อโอนเครื่อง ต้องย้าย \code{SerialProduct.productId} ไปที่ \code{Products} ของสาขาปลายทาง และสร้างแถวสินค้าที่ปลายทางถ้ายังไม่มี \ph{ยืนยันวิธีนี้}
-  \item \textbf{สัญญาผ่อน:} \code{InstallmentContracts} มีพยาน ดอกเบี้ย และรอบจ่ายที่ร้านเก็บเอง ซึ่งเป็นผ่อนกับร้าน แต่ขอบเขตตอนนี้ระบุว่าร้านไม่มีผ่อนกับร้าน \ph{ตารางนี้ใช้กับระบบเช่า หรือผ่อนกับร้าน}
+  \item \textbf{สัญญาผ่อน:} \code{InstallmentContracts} มีพยาน ดอกเบี้ย และรอบจ่ายที่ร้านเก็บเอง ซึ่งเป็นผ่อนกับร้าน แต่ขอบเขตตอนนี้ระบุว่าร้านไม่มีผ่อนกับร้าน \ph{ตัดตารางนี้ออก หรือเพิ่มผ่อนกับร้านเข้าขอบเขต}
   \item \textbf{สถานะเครื่อง:} \code{SerialProduct.status} ไม่มีค่าที่ตรงกับ ``เปลี่ยนเครื่องแล้ว'' ในหัวข้อ~\ref{sec:device-status} และไม่แยก ``รับ claim'' กับ ``ส่ง supplier'' ส่วน \code{audit\_missing} ยังไม่มี user story ที่ใช้
-  \item \textbf{บทบาท:} ER ระบุบทบาทเป็น staff / manager แต่หัวข้อ~\ref{sec:roles} มี 5 บทบาท ตาราง \code{roles} เก็บได้ทั้ง 5 บทบาท \ph{ยืนยันชื่อบทบาท}
-  \item \textbf{งานที่ ER ไม่มีตารางรองรับ:} user story ของ supplier ใบกำกับภาษี หจก. ตำแหน่งคลังกับหน้าร้าน การอนุมัติส่วนลด ของแถม ซิม เป้ายอดขาย ค่าคอมจากคู่ค้า รับซื้อเครื่องมือสอง และเครดิตลูกค้าขายส่ง ถูกตัดออกในเวอร์ชัน 0.2.0 (ดู out of scope ในหัวข้อ~\ref{sec:scope}) ส่วนตารางจำนำ ตรวจนับ stock และ \code{InstallmentContracts} ยังไม่มี user story \ph{เขียน user story เพิ่ม หรือตัดตารางออกจาก ER}
+  \item \textbf{บทบาท:} ER ระบุบทบาทเป็น staff / manager แต่หัวข้อ~\ref{sec:roles} มี 4 บทบาท (Owner, head\_manager, manager, branch\_staff) ตาราง \code{roles} เก็บได้ทั้ง 4 บทบาท \ph{ยืนยันชื่อบทบาท}
+  \item \textbf{งานที่ ER ไม่มีตารางรองรับ:} user story ของ supplier ใบกำกับภาษี หจก. ตำแหน่งคลังกับหน้าร้าน การอนุมัติส่วนลด ของแถม ซิม เป้ายอดขาย ค่าคอมจากคู่ค้า และเครดิตลูกค้าขายส่ง ถูกตัดออก (การซื้อเครื่องมือสองจากลูกค้าใช้ใบรับสินค้าแทน)ในเวอร์ชัน 0.2.0 (ดู out of scope ในหัวข้อ~\ref{sec:scope}) ส่วนตารางจำนำ ตรวจนับ stock และ \code{InstallmentContracts} ยังไม่มี user story \ph{เขียน user story เพิ่ม หรือตัดตารางออกจาก ER}
 \end{itemize}
 }
