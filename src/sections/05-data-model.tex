@@ -1,22 +1,28 @@
-% ===== โมเดลข้อมูล (37 ตาราง) =====
+% ===== โมเดลข้อมูล (37 ตาราง ตาม ER ที่ทีมออกแบบ: figures/er-full.mmd) =====
 
 \subsection{โมเดลข้อมูล}
 
 \label{sec:data-model}
 
 ระบบมี 37 ตาราง ออกแบบตามหลักต่อไปนี้
+{\sloppy
 \begin{itemize}
-  \item ทุกตารางมี PK (Primary Key) เป็นเลขรันอัตโนมัติ ความสัมพันธ์ทุกเส้นมี FK (Foreign Key) และ UQ (Unique) คือค่าที่ห้ามซ้ำ
-  \item ตารางอยู่ในรูป 3NF ข้อมูลเรื่องเดียวเก็บที่เดียว ยกเว้นสำเนา ณ วันทำรายการ (snapshot) ได้แก่ ราคาขายและทุนในบรรทัดขาย อัตรา VAT และ หจก. ในใบกำกับภาษี เพื่อให้เอกสารเก่าไม่เปลี่ยนตามข้อมูลใหม่ (NFR-012)
-  \item เงินใช้ NUMERIC(12,2) เวลาใช้ TIMESTAMPTZ ค่าจากรายการคงที่ (สถานะ ประเภท) ตรวจด้วย CHECK
-  \item เอกสารที่ปิดแล้วไม่ลบและไม่แก้ ใช้วิธียกเลิกพร้อมเหตุผล (FR-024)
-  \item ชื่อตารางเป็นพหูพจน์และ snake\_case
+  \item ทุกตารางมี PK (Primary Key) ความสัมพันธ์ทุกเส้นมี FK (Foreign Key) และ UQ (Unique) คือค่าที่ห้ามซ้ำ
+  \item สินค้านับได้ 2 แบบตาม \code{Products.tracking}: \textbf{serial} เก็บเครื่องรายตัวใน \code{SerialProduct} และ \textbf{quantity} เก็บยอดคงเหลือใน \code{QuantityProduct}
+    ตารางที่อ้างถึงสินค้า (รับเข้า โอน ขาย ตรวจนับ) มีฟิลด์ \code{tracking} และใช้ \code{serial\_product\_id} หรือ \code{qty} ตามแบบของสินค้า
+  \item \code{Products} 1 แถวคือสินค้า 1 SKU ที่สาขาหนึ่ง (\code{located\_at}) เครื่องรายตัวและยอดคงเหลืออยู่สาขาเดียวกับสินค้าแถวนั้น
+  \item ราคาขาย ต้นทุนในบรรทัดขาย และอัตรา VAT ในบิลเป็นสำเนา ณ วันขาย (snapshot) เอกสารเก่าไม่เปลี่ยนตามข้อมูลใหม่
+  \item ทุกรายการเงินเข้าออกของสาขาบันทึกใน \code{balance} แล้วรวมเป็นการปิดยอดใน \code{Summary}
+  \item ตารางหลักเก็บสถานะล่าสุด ประวัติการเปลี่ยนสถานะแยกไว้อีกตาราง เช่น \code{StockMovementStatus} ของใบโอน
+  \item เงินใช้ NUMERIC(12,2) เวลาใช้ TIMESTAMPTZ ค่าจากรายการคงที่ (enum) ตรวจด้วย CHECK
+  \item ชื่อตารางและฟิลด์ใช้ตาม ER ที่ทีมออกแบบ (โค้ด Mermaid ในภาคผนวก ข)
 \end{itemize}
+}
 
 \subsubsection*{รายการตาราง}
 
-{\small
-\begin{xltabular}{\linewidth}{L{3.8cm} X L{3.2cm} L{4.2cm}}
+{\footnotesize
+\begin{xltabular}{\linewidth}{L{4.6cm} X L{3.1cm} L{4.0cm}}
 \toprule
 \textbf{ตาราง} & \textbf{เก็บอะไร} & \textbf{PK} & \textbf{FK} \\
 \midrule
@@ -27,52 +33,52 @@
 \endhead
 \bottomrule
 \endlastfoot
-  companies & หจก. ที่ออกเอกสาร (หจก.หลัก, หจก.รอง) & company\_id & -- \\ \rowsep
-  branches & หน้าร้าน คลังกลาง และจุดรับของ หจก.รอง & branch\_id & company\_id \\ \rowsep
-  users & บัญชีพนักงาน & user\_id & -- \\ \rowsep
-  roles & บทบาท 5 แบบ & role\_id & -- \\ \rowsep
-  user\_roles & พนักงานคนไหนมีบทบาทอะไรที่สาขาไหน & user\_role\_id & user\_id, role\_id, branch\_id \\ \rowsep
-  permissions & สิทธิ์ย่อย เช่น อนุมัติส่วนลด & permission\_id & -- \\ \rowsep
-  role\_permissions & ตารางเชื่อมบทบาทกับสิทธิ์ & role\_id + permission\_id & role\_id, permission\_id \\ \rowsep
-  audit\_logs & ประวัติการทำรายการ & log\_id & user\_id, branch\_id \\ \rowsep
-  items & ข้อมูลสินค้าและบริการราย SKU & item\_id & vat\_rate\_id \\ \rowsep
-  vat\_rates & อัตรา VAT ตามช่วงเวลา & vat\_rate\_id & -- \\ \rowsep
-  suppliers & ผู้ขายสินค้าให้ร้าน & supplier\_id & company\_id (เฉพาะ หจก.ในเครือ) \\ \rowsep
-  supplier\_terms & เงื่อนไขเครดิตของ supplier แยกตาม หจก. & supplier\_term\_id & supplier\_id, company\_id \\ \rowsep
-  goods\_receipts & ใบรับสินค้า & receipt\_id & company\_id, branch\_id, supplier\_id, checked\_by, received\_by, voided\_by \\ \rowsep
-  goods\_receipt\_lines & รายการในใบรับแยกตาม SKU & line\_id & receipt\_id, item\_id \\ \rowsep
-  imported\_items & เครื่องรายตัวที่มี IMEI & imported\_item\_id & item\_id, receipt\_line\_id, branch\_id \\ \rowsep
-  device\_buybacks & ใบรับซื้อเครื่องมือสองจากลูกค้า & buyback\_id & branch\_id, customer\_id, item\_id, imported\_item\_id, bought\_by, approved\_by \\ \rowsep
-  stock\_balances & จำนวนคงเหลือของสินค้าที่นับเป็นจำนวน & balance\_id & branch\_id, item\_id \\ \rowsep
-  stock\_withdrawals & การเบิกจากคลังไปหน้าร้าน & withdrawal\_id & branch\_id, item\_id, imported\_item\_id, withdrawn\_by \\ \rowsep
-  stock\_transfers & ใบโอนระหว่างสาขาและจากคลังกลาง & transfer\_id & from\_branch\_id, to\_branch\_id, requested\_by, sent\_by, received\_by \\ \rowsep
-  stock\_transfer\_items & รายการในใบโอน & transfer\_item\_id & transfer\_id, item\_id, imported\_item\_id \\ \rowsep
-  customers & ข้อมูลลูกค้ากลาง & customer\_id & -- \\ \rowsep
-  customer\_addresses & ที่อยู่ของลูกค้า & address\_id & customer\_id \\ \rowsep
-  sales & บิลขาย & sale\_id & branch\_id, customer\_id, sold\_by, voided\_by \\ \rowsep
-  sold\_items & บรรทัดในบิลขาย & sold\_item\_id & sale\_id, item\_id, imported\_item\_id, promotion\_id \\ \rowsep
-  sale\_approvals & คำขออนุมัติส่วนลดและกำไรต่ำ & approval\_id & sale\_id, requested\_by, approved\_by \\ \rowsep
-  promotions & โปรโมชั่นของร้านและของพาร์ทเนอร์ & promotion\_id & company\_id, partner\_id, item\_id, free\_item\_id, created\_by \\ \rowsep
-  promotion\_branches & ตารางเชื่อมโปรกับสาขาที่ใช้ได้ & promotion\_id + branch\_id & promotion\_id, branch\_id \\ \rowsep
-  partners & คู่ค้า: ธนาคาร ไฟแนนซ์ ค่าย พาร์ทเนอร์ & partner\_id & -- \\ \rowsep
-  sim\_sales & รายละเอียดซิมที่ขาย & sim\_sale\_id & sold\_item\_id, partner\_id \\ \rowsep
-  payment\_channels & ช่องทางชำระเงิน & channel\_id & -- \\ \rowsep
-  sale\_payments & การชำระเงินของบิล (หลายช่องทางได้) & payment\_id & sale\_id, channel\_id, partner\_id \\ \rowsep
-  daily\_closings & การปิดยอดรายวันของสาขา & closing\_id & branch\_id, closed\_by \\ \rowsep
-  daily\_closing\_lines & ยอดปิดแยกตามช่องทาง & closing\_line\_id & closing\_id, channel\_id \\ \rowsep
-  tax\_invoices & ใบกำกับภาษี & invoice\_id & sale\_id, company\_id, branch\_id, customer\_id, address\_id \\ \rowsep
-  claims & การส่งเคลมเครื่อง & claim\_id & imported\_item\_id, sale\_id, customer\_id, address\_id, branch\_id \\ \rowsep
-  branch\_targets & เป้ายอดขายรายเดือนของสาขา & target\_id & branch\_id, set\_by \\ \rowsep
-  partner\_incentives & เงินคืนและค่าคอมจากคู่ค้า & incentive\_id & partner\_id, company\_id, recorded\_by \\
+  users & บัญชีพนักงาน & id & -- \\ \rowsep
+  roles & บทบาท & id & -- \\ \rowsep
+  permissions & สิทธิ์ย่อย & id & -- \\ \rowsep
+  role\_permissions & ตารางเชื่อมบทบาทกับสิทธิ์ & role\_id, permission\_id & role\_id, permission\_id \\ \rowsep
+  user\_branches & ผู้ใช้คนไหนทำงานสาขาไหนด้วยบทบาทอะไร & user\_id, branch\_id & user\_id, branch\_id, role\_id \\ \rowsep
+  Branches & สาขา & id & -- \\ \rowsep
+  Customers & ลูกค้า & id & -- \\ \rowsep
+  Brands & ยี่ห้อ & ID & -- \\ \rowsep
+  ProductModels & รุ่นสินค้า & ProductModelId & brand\_id \\ \rowsep
+  Products & สินค้าราย SKU ของแต่ละสาขา & id & ProductModelId, located\_at \\ \rowsep
+  SerialProduct & เครื่องรายตัวที่มี IMEI หรือ serial & Id & productId \\ \rowsep
+  QuantityProduct & ยอดคงเหลือของสินค้าที่นับเป็นจำนวน & productId & productId \\ \rowsep
+  warranties & ประกันของเครื่องรายตัว & Id & serialProductId, actived\_by \\ \rowsep
+  ReceivedProductStatements & ใบรับสินค้า (ซื้อเข้า) & id & located\_at, Received\_by \\ \rowsep
+  ReceivedProducts & รายการในใบรับ & id & ReceivedProductStatement\_id, product\_id \\ \rowsep
+  StockMovements & ใบโอนสินค้าระหว่างสาขา & Id & from, to, request\_transform\_by \\ \rowsep
+  ItemMovements & รายการในใบโอน & id & stock\_movements\_id, productId, serial\_product\_id, received\_scanned\_by \\ \rowsep
+  StockMovementStatus & ประวัติการรับหรือตีกลับใบโอน & id & stock\_movements\_id, act\_by \\ \rowsep
+  audit\_log & รอบตรวจนับ stock & id & branch\_id, audited\_by \\ \rowsep
+  AudittedProduct & รายการที่สแกนในรอบตรวจนับ & id & audit\_Id, product\_id, serial\_product\_id, scanned\_by \\ \rowsep
+  SoldSatements & บิลขาย & id & located\_at, customer\_id, sold\_by \\ \rowsep
+  SoldProducts & บรรทัดในบิลขาย & id & SoldSatementId, productId, serial\_product\_id \\ \rowsep
+  PaymentStatements & การชำระเงินของบิล & id & SoldProductId, received\_by \\ \rowsep
+  ContractPartners & คู่สัญญาผ่อน เช่น บริษัทไฟแนนซ์ & id & -- \\ \rowsep
+  InstallmentContracts & สัญญาผ่อน & id & SoldProductId, customer\_id, ContractPartnerId, owner\_contract \\ \rowsep
+  InstallmentPayments & การจ่ายงวดของสัญญาผ่อน & id & InstallmentContractId, received\_by \\ \rowsep
+  PromotionHierarchy & กลุ่มและลำดับของโปรโมชั่น & id & -- \\ \rowsep
+  Promotions & โปรโมชั่น & Id & promotion\_hierarchy\_id \\ \rowsep
+  participating\_products & รุ่นที่ร่วมโปร & id & ProductModelId, promotion\_id \\ \rowsep
+  UsedPromotion & โปรที่ใช้ในบิล & id & SoldSatementId, SoldProductId, promotion\_id \\ \rowsep
+  ClaimPartners & ผู้รับเคลมต่อจากร้าน & id & -- \\ \rowsep
+  ClaimedProductstatements & รายการเคลม & id & customer\_id, SoldProductId, serial\_product\_id, warranty\_id, replacement\_product\_id, claimPartner\_id, obtained\_by, returned\_received\_by, location\_at \\ \rowsep
+  balance & รายการเงินเข้าออกของสาขา & id & located\_at, summary\_id, logged\_by \\ \rowsep
+  Summary & การปิดยอดของสาขา & id & branch\_id, summary\_by \\ \rowsep
+  PawnedItems & ของที่รับจำนำ & Id & -- \\ \rowsep
+  PawnContracts & สัญญาจำนำ & id & PawneditemId, customer\_id, owner\_contract, obtained\_by, forfeit\_approved\_by, product\_id, location\_Pawned\_at \\ \rowsep
+  PawnPayments & การจ่ายดอกเบี้ยหรือไถ่ถอน & id & PawnContractId, received\_by \\
 \end{xltabular}
 }
 
 \subsubsection*{ความสัมพันธ์ระหว่างตาราง}
 
-อ่านว่า ``ตาราง A 1 แถว มีตาราง B ได้กี่แถว\textquotedblright\ ส่วน 0..1 คือไม่มีก็ได้หรือมีได้ไม่เกิน 1
+อ่านว่า ``ตาราง A 1 แถว มีตาราง B ได้กี่แถว\textquotedblright\ ส่วน 0..1 คือไม่มีก็ได้หรือมีได้ 1 แถว
 
-{\small
-\begin{xltabular}{\linewidth}{L{3.4cm} L{4cm} L{2cm} X}
+{\footnotesize
+\begin{xltabular}{\linewidth}{L{4.5cm} L{4.5cm} L{2.0cm} X}
 \toprule
 \textbf{ตาราง A} & \textbf{ตาราง B} & \textbf{ชนิด} & \textbf{ความหมาย} \\
 \midrule
@@ -83,64 +89,81 @@
 \endhead
 \bottomrule
 \endlastfoot
-  companies & branches & 1:N & หจก. 1 แห่งมีหลายสาขา สาขา 1 แห่งอยู่ใต้ หจก. เดียว \\ \rowsep
-  companies & suppliers & 1:1 (0..1 ทั้งสองฝั่ง) & หจก.รอง มีแถว supplier ของตัวเอง 1 แถว ไว้ให้ หจก.หลักทำใบรับ (US-30) \\ \rowsep
-  suppliers กับ companies & ผ่าน supplier\_terms & M:N & supplier 1 รายขายให้ได้ทั้ง 2 หจก. แต่ละคู่มีจำนวนวันเครดิตของตัวเอง \\ \rowsep
-  users, roles, branches & ผ่าน user\_roles & M:N (3 ฝั่ง) & พนักงาน 1 คนมีหลายบทบาทในหลายสาขาได้ branch\_id ว่าง = ทุกสาขา \\ \rowsep
-  roles กับ permissions & ผ่าน role\_permissions & M:N & บทบาท 1 แบบมีหลายสิทธิ์ สิทธิ์ 1 ข้อใช้ได้หลายบทบาท \\ \rowsep
-  users & audit\_logs & 1:N & ผู้ใช้ 1 คนมีประวัติหลายรายการ \\ \rowsep
-  vat\_rates & items & 1:N & อัตรา VAT 1 ค่าใช้กับหลาย SKU \\ \rowsep
-  suppliers & goods\_receipts & 1:N & supplier 1 รายส่งของได้หลายครั้ง \\ \rowsep
-  companies & goods\_receipts & 1:N & ใบรับแต่ละใบเป็นของ หจก. เดียว (ใช้ทำภาษีซื้อ) \\ \rowsep
-  branches & goods\_receipts & 1:N & ใบรับเกิดที่คลังกลางหรือจุดรับของ หจก.รอง \\ \rowsep
-  goods\_receipts & goods\_receipt\_lines & 1:N & ใบรับ 1 ใบมีหลายบรรทัด (ล็อตเดียวมีหลาย SKU ได้) \\ \rowsep
-  items & goods\_receipt\_lines & 1:N & SKU 1 ตัวอยู่ได้หลายใบรับ \\ \rowsep
-  goods\_receipt\_lines & imported\_items & 1:N (0..1 ฝั่งเครื่อง) & บรรทัดมือถือ 10 เครื่องสร้างเครื่องรายตัว 10 แถว เครื่องที่รับซื้อจากลูกค้าไม่มีบรรทัดใบรับ \\ \rowsep
-  device\_buybacks & imported\_items & 1:1 (0..1 ฝั่งใบรับซื้อ) & ใบรับซื้อที่อนุมัติแล้วสร้างเครื่องรายตัว 1 แถว \\ \rowsep
-  customers & device\_buybacks & 1:N & ลูกค้า 1 คนขายเครื่องให้ร้านได้หลายครั้ง \\ \rowsep
-  branches & imported\_items & 1:N & เครื่องแต่ละเครื่องอยู่ที่สาขาเดียวในเวลาหนึ่ง \\ \rowsep
-  branches + items & stock\_balances & 1:N จากทั้งสองฝั่ง & 1 แถวต่อ (สาขา, SKU, ตำแหน่ง, แท็กแถม) \\ \rowsep
-  branches & stock\_withdrawals & 1:N & สาขาเบิกของออกหน้าร้านได้หลายครั้ง \\ \rowsep
-  branches & stock\_transfers & 1:N (2 เส้น) & สาขาเป็นต้นทางได้หลายใบ และเป็นปลายทางได้หลายใบ \\ \rowsep
-  stock\_transfers & stock\_transfer\_items & 1:N & ใบโอน 1 ใบมีหลายรายการ \\ \rowsep
-  customers & customer\_addresses & 1:N & ลูกค้า 1 คนมีหลายที่อยู่ \\ \rowsep
-  customers & sales & 1:N (0..1 ฝั่งบิล) & ลูกค้า 1 คนซื้อได้หลายบิล บิลขาจรไม่มีลูกค้า \\ \rowsep
-  branches & sales & 1:N & บิลเกิดที่หน้าร้าน (และจุดรับของ หจก.รอง ที่ขายให้ หจก.หลัก) \\ \rowsep
-  sales & sold\_items & 1:N & บิล 1 ใบมีหลายบรรทัด \\ \rowsep
-  imported\_items & sold\_items & 1:N (0..1 ฝั่งบรรทัด) & บรรทัดมือถือชี้เครื่องรายตัว 1 เครื่อง บรรทัดอุปกรณ์เสริมไม่ชี้ \\ \rowsep
-  promotions & sold\_items & 1:N (0..1 ฝั่งบรรทัด) & โปร 1 ตัวใช้ได้หลายบรรทัด \\ \rowsep
-  sold\_items & sim\_sales & 1:1 (0..1 ฝั่งซิม) & บรรทัดขายซิมมีรายละเอียดซิม 1 แถว \\ \rowsep
-  sales & sale\_approvals & 1:N & บิล 1 ใบอาจขออนุมัติหลายเรื่อง \\ \rowsep
-  promotions กับ branches & ผ่าน promotion\_branches & M:N & โปร 1 ตัวใช้ได้หลายสาขา สาขา 1 แห่งมีหลายโปร \\ \rowsep
-  partners & promotions, sale\_payments, sim\_sales, partner\_incentives & 1:N & คู่ค้า 1 รายเกี่ยวกับหลายโปร หลายการชำระ หลายซิม หลายรายการรับเงิน \\ \rowsep
-  sales & sale\_payments & 1:N & บิล 1 ใบจ่ายได้หลายช่องทาง \\ \rowsep
-  payment\_channels & sale\_payments, daily\_closing\_lines & 1:N & ช่องทาง 1 แบบใช้หลายครั้ง \\ \rowsep
-  branches & daily\_closings & 1:N & สาขาปิดยอดได้วันละ 1 ครั้ง \\ \rowsep
-  daily\_closings & daily\_closing\_lines & 1:N & การปิดยอด 1 ครั้งมี 1 แถวต่อช่องทาง \\ \rowsep
-  sales & tax\_invoices & 1:N & ออกใหม่หลังยกเลิกได้ แต่ใบที่ใช้งานได้มีใบเดียว \\ \rowsep
-  imported\_items & claims & 1:N & เครื่อง 1 เครื่องส่งเคลมได้หลายครั้ง \\ \rowsep
-  branches & branch\_targets & 1:N & 1 แถวต่อสาขาต่อเดือน \\ \rowsep
-  companies & promotions, tax\_invoices, partner\_incentives & 1:N & ระบุ หจก. เจ้าของเอกสาร \\
+  roles & role\_permissions & 1:N & บทบาท 1 แบบมีได้หลายสิทธิ์ \\ \rowsep
+  permissions & role\_permissions & 1:N & สิทธิ์ 1 แบบให้ได้หลายบทบาท \\ \rowsep
+  users & user\_branches & 1:N & ผู้ใช้ 1 คนทำงานได้หลายสาขา \\ \rowsep
+  Branches & user\_branches & 1:N & สาขา 1 สาขามีพนักงานหลายคน \\ \rowsep
+  roles & user\_branches & 1:N & บทบาทของผู้ใช้ในสาขานั้น \\ \rowsep
+  Brands & ProductModels & 1:N & ยี่ห้อ 1 ยี่ห้อมีหลายรุ่น \\ \rowsep
+  ProductModels & Products & 1:N & รุ่น 1 รุ่นมีสินค้าหลายแถว (แยก SKU และสาขา) \\ \rowsep
+  Branches & Products & 1:N & สินค้าแต่ละแถวอยู่สาขาเดียว \\ \rowsep
+  Products & SerialProduct & 1:N & สินค้าแบบ serial มีเครื่องรายตัวหลายเครื่อง \\ \rowsep
+  Products & QuantityProduct & 1:0..1 & สินค้าแบบนับจำนวนมียอดคงเหลือ 1 แถว \\ \rowsep
+  SerialProduct & warranties & 1:N & เครื่อง 1 เครื่องมีประกันได้หลายรายการ \\ \rowsep
+  Branches & StockMovements & 1:N & สาขาต้นทางของใบโอน \\ \rowsep
+  Branches & StockMovements & 1:N & สาขาปลายทางของใบโอน \\ \rowsep
+  users & StockMovements & 1:N & ผู้สร้างใบโอน \\ \rowsep
+  StockMovements & ItemMovements & 1:N (อย่างน้อย 1) & ใบโอน 1 ใบมีอย่างน้อย 1 รายการ \\ \rowsep
+  Products & ItemMovements & 1:N & สินค้าที่โอน \\ \rowsep
+  SerialProduct & ItemMovements & 1:N (0..1 ฝั่ง A) & เครื่องรายตัวที่โอน (เฉพาะ serial) \\ \rowsep
+  StockMovements & StockMovementStatus & 1:N & ประวัติการรับหรือตีกลับของใบโอน \\ \rowsep
+  users & StockMovementStatus & 1:N & ผู้รับหรือผู้ตีกลับ \\ \rowsep
+  Branches & SoldSatements & 1:N & สาขาที่ขาย \\ \rowsep
+  Customers & SoldSatements & 1:N (0..1 ฝั่ง A) & ลูกค้าซื้อได้หลายบิล บิลขาจรไม่มีลูกค้า \\ \rowsep
+  users & SoldSatements & 1:N & ผู้ขาย \\ \rowsep
+  SoldSatements & SoldProducts & 1:N (อย่างน้อย 1) & เอกสาร 1 ใบมีอย่างน้อย 1 บรรทัด \\ \rowsep
+  Products & SoldProducts & 1:N & สินค้าในบรรทัดขาย \\ \rowsep
+  SerialProduct & SoldProducts & 1:N (0..1 ฝั่ง A) & เครื่องรายตัวที่ขาย (เฉพาะ serial) \\ \rowsep
+  SoldSatements & PaymentStatements & 1:N & บิล 1 ใบจ่ายได้หลายครั้งหลายช่องทาง \\ \rowsep
+  SoldProducts & InstallmentContracts & 1:0..1 & บรรทัดขาย 1 บรรทัดมีสัญญาผ่อนได้ไม่เกิน 1 สัญญา \\ \rowsep
+  Customers & InstallmentContracts & 1:N & ลูกค้าทำสัญญาผ่อนได้หลายสัญญา \\ \rowsep
+  ContractPartners & InstallmentContracts & 1:N (0..1 ฝั่ง A) & คู่สัญญาของสัญญาผ่อน (ว่างได้) \\ \rowsep
+  InstallmentContracts & InstallmentPayments & 1:N & สัญญา 1 สัญญามีการจ่ายหลายงวด \\ \rowsep
+  PromotionHierarchy & Promotions & 1:N & กลุ่มโปร 1 กลุ่มมีหลายโปร \\ \rowsep
+  Promotions & participating\_products & 1:N & โปร 1 โปรใช้กับหลายรุ่น \\ \rowsep
+  ProductModels & participating\_products & 1:N & รุ่น 1 รุ่นอยู่ได้หลายโปร \\ \rowsep
+  Promotions & UsedPromotion & 1:N & โปร 1 โปรถูกใช้หลายครั้ง \\ \rowsep
+  SoldSatements & UsedPromotion & 1:N & บิล 1 ใบใช้ได้หลายโปร \\ \rowsep
+  SoldProducts & UsedPromotion & 1:N (0..1 ฝั่ง A) & โปรระดับสินค้าผูกกับบรรทัดขาย (ว่างได้) \\ \rowsep
+  Branches & ReceivedProductStatements & 1:N & สาขาที่รับสินค้า \\ \rowsep
+  users & ReceivedProductStatements & 1:N & ผู้รับสินค้า \\ \rowsep
+  ReceivedProductStatements & ReceivedProducts & 1:N (อย่างน้อย 1) & เอกสาร 1 ใบมีอย่างน้อย 1 บรรทัด \\ \rowsep
+  Products & ReceivedProducts & 1:N & สินค้าที่รับเข้า \\ \rowsep
+  Customers & ClaimedProductstatements & 1:N & ลูกค้าเคลมได้หลายครั้ง \\ \rowsep
+  SoldProducts & ClaimedProductstatements & 1:N & บรรทัดขายที่ถูกเคลม \\ \rowsep
+  SerialProduct & ClaimedProductstatements & 1:N & เครื่องที่ลูกค้าเอามาเคลม \\ \rowsep
+  SerialProduct & ClaimedProductstatements & 1:N (0..1 ฝั่ง A) & เครื่องใหม่ที่ให้ลูกค้า (exchange) \\ \rowsep
+  warranties & ClaimedProductstatements & 1:N (0..1 ฝั่ง A) & ประกันที่ใช้เคลม (ว่างได้) \\ \rowsep
+  ClaimPartners & ClaimedProductstatements & 1:N (0..1 ฝั่ง A) & partner ที่รับเคลม (ว่างได้) \\ \rowsep
+  Branches & ClaimedProductstatements & 1:N & สาขาที่รับเรื่อง \\ \rowsep
+  Branches & audit\_log & 1:N & สาขาที่ตรวจนับ \\ \rowsep
+  users & audit\_log & 1:N & ผู้เปิดรอบตรวจนับ \\ \rowsep
+  audit\_log & AudittedProduct & 1:N & รอบตรวจนับ 1 รอบมีหลายรายการสแกน \\ \rowsep
+  Products & AudittedProduct & 1:N & สินค้าที่ตรวจ \\ \rowsep
+  SerialProduct & AudittedProduct & 1:N (0..1 ฝั่ง A) & เครื่องรายตัวที่ตรวจ (เฉพาะ serial) \\ \rowsep
+  Branches & balance & 1:N & รายการเงินเข้าออกของสาขา \\ \rowsep
+  users & balance & 1:N & ผู้บันทึกรายการเงิน \\ \rowsep
+  Summary & balance & 1:N & การปิดยอด 1 ครั้งรวมหลายรายการเงิน \\ \rowsep
+  Branches & Summary & 1:N & สาขาปิดยอดได้หลายครั้ง \\ \rowsep
+  users & Summary & 1:N & ผู้ปิดยอด \\ \rowsep
+  PawnedItems & PawnContracts & 1:1 & ของจำนำ 1 ชิ้นมีสัญญา 1 สัญญา \\ \rowsep
+  Customers & PawnContracts & 1:N & ลูกค้าจำนำได้หลายสัญญา \\ \rowsep
+  users & PawnContracts & 1:N & ผู้รับจำนำ \\ \rowsep
+  Branches & PawnContracts & 1:N & สาขาที่รับเรื่อง \\ \rowsep
+  PawnContracts & Products & 0..1:0..1 & ของที่หลุดจำนำกลายเป็นสินค้า 1 แถว \\ \rowsep
+  PawnContracts & PawnPayments & 1:N & สัญญา 1 สัญญามีการจ่ายหลายงวด \\
 \end{xltabular}
 }
 
 \subsubsection*{ER Diagram}
-แบ่งเป็น 3 รูปตามกลุ่มงาน แต่ละรูปแสดง PK, FK และฟิลด์สำคัญ กล่องที่ไม่มีรายการฟิลด์คือตารางที่มีรายละเอียดในรูปอื่น
-โค้ด Mermaid ที่ใช้สร้างรูปอยู่ในภาคผนวก ข
+แบ่งเป็น 3 รูปตามกลุ่มงาน แต่ละรูปแสดง PK, FK และฟิลด์ทั้งหมด กล่องที่ไม่มีรายการฟิลด์คือตารางที่มีรายละเอียดในรูปอื่น
+โค้ด Mermaid ของ ER ทั้งหมดอยู่ในภาคผนวก ข
 
 \begin{landscape}
 \begin{figure}[H]
   \centering
-  \includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{er-organization.pdf}
-  \caption{ER Diagram กลุ่มองค์กร ผู้ใช้ สิทธิ์ และ supplier}
-\end{figure}
-\end{landscape}
-
-\begin{landscape}
-\begin{figure}[H]
-  \centering
-  \includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{er-inventory.pdf}
-  \caption{ER Diagram กลุ่มสินค้า การรับเข้า และคลัง}
+  \includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{er-stock.pdf}
+  \caption{ER Diagram กลุ่มผู้ใช้ สิทธิ์ สาขา สินค้า การรับเข้า การโอน และการตรวจนับ}
 \end{figure}
 \end{landscape}
 
@@ -148,17 +171,25 @@
 \begin{figure}[H]
   \centering
   \includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{er-sales.pdf}
-  \caption{ER Diagram กลุ่มการขาย ลูกค้า โปรโมชั่น การชำระเงิน และภาษี}
+  \caption{ER Diagram กลุ่มลูกค้า การขาย การชำระเงิน ผ่อน โปรโมชั่น และ claim}
+\end{figure}
+\end{landscape}
+
+\begin{landscape}
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth,height=0.88\textheight,keepaspectratio]{er-pawn.pdf}
+  \caption{ER Diagram กลุ่มรายการเงิน การปิดยอด และจำนำ}
 \end{figure}
 \end{landscape}
 
 \subsubsection*{Data Dictionary}
 
-ตารางต่อไปนี้แสดงฟิลด์ของตารางใหม่ครบทุกฟิลด์ และฟิลด์ที่เพิ่มหรือเปลี่ยนของตารางที่มีอยู่เดิม
+ตารางต่อไปนี้แสดงทุกฟิลด์ของทุกตาราง ชนิดข้อมูลแปลงจาก ER เป็นชนิดของ PostgreSQL
 
-\subsubsection*{องค์กร ผู้ใช้ และ supplier}
+\subsubsection*{ผู้ใช้ สิทธิ์ และสาขา}
 {\footnotesize
-\begin{xltabular}{\linewidth}{L{3.5cm} L{3.9cm} L{3.3cm} X}
+\begin{xltabular}{\linewidth}{L{5.0cm} L{4.1cm} L{3.0cm} X}
 \toprule
 \textbf{ตาราง} & \textbf{ชื่อฟิลด์} & \textbf{ชนิดข้อมูล} & \textbf{คำอธิบาย} \\
 \midrule
@@ -169,42 +200,34 @@
 \endhead
 \bottomrule
 \endlastfoot
-  companies & company\_id & SERIAL PK & รหัส หจก. \\ \rowsep
-  companies & name & VARCHAR(150) & ชื่อ หจก. ที่พิมพ์บนเอกสาร \\ \rowsep
-  companies & tax\_id & CHAR(13) UQ & เลขประจำตัวผู้เสียภาษี 13 หลัก \\ \rowsep
-  companies & head\_office\_address & TEXT & ที่อยู่สำนักงานใหญ่ \\ \rowsep
-  companies & promptpay\_id & VARCHAR(20) & เบอร์หรือเลขผู้เสียภาษีที่ผูก PromptPay ใช้สร้าง QR \\ \rowsep
-  companies & min\_profit\_percent & NUMERIC(5,2) & กำไรขั้นต่ำเป็น \% ค่าเริ่มต้น 10.00 (FR-029) \\ \rowsep
-  companies & is\_active & BOOLEAN & ใช้งานอยู่หรือไม่ \\ \rowsep
-  branches & company\_id & INT FK $\rightarrow$ companies & สาขานี้อยู่ใต้ หจก. ไหน \\ \rowsep
-  branches & branch\_type & VARCHAR(30) CHECK & หน้าร้าน / คลังกลาง / จุดรับของ หจก.รอง \\ \rowsep
-  branches & tax\_branch\_no & CHAR(5) & เลขที่สาขาตามกรมสรรพากร 00000 = สำนักงานใหญ่ \\ \rowsep
-  roles & role\_name & VARCHAR(30) UQ CHECK & owner / head\_manager / manager / branch\_staff / warehouse\_staff \\ \rowsep
-  roles & max\_discount\_percent & NUMERIC(5,2) & ส่วนลดสูงสุดต่อบิลที่ให้ได้เองโดยไม่ต้องขออนุมัติ (branch\_staff = 5.00) \\ \rowsep
-  user\_roles & user\_role\_id & SERIAL PK & รหัสแถว \\ \rowsep
-  user\_roles & user\_id & INT FK $\rightarrow$ users & พนักงาน \\ \rowsep
-  user\_roles & role\_id & INT FK $\rightarrow$ roles & บทบาท \\ \rowsep
-  user\_roles & branch\_id & INT FK $\rightarrow$ branches NULL & สาขาที่ใช้บทบาทนี้ ว่าง = ทุกสาขา UNIQUE (user\_id, role\_id, branch\_id) NULLS NOT DISTINCT คือนับค่าว่างเป็นค่าเดียวกัน จึงให้บทบาท ``ทุกสาขา'' ซ้ำไม่ได้ \\ \rowsep
-  suppliers & supplier\_type & VARCHAR(30) CHECK & ดีลเลอร์หรือตัวแทน / ศูนย์ / ร้านขายส่ง / หจก.ในเครือ \\ \rowsep
-  suppliers & company\_id & INT FK $\rightarrow$ companies NULL UQ & มีค่าเฉพาะเมื่อ supplier คือ หจก.ในเครือ \\ \rowsep
-  supplier\_terms & supplier\_term\_id & SERIAL PK & รหัสแถว \\ \rowsep
-  supplier\_terms & supplier\_id & INT FK $\rightarrow$ suppliers & supplier \\ \rowsep
-  supplier\_terms & company\_id & INT FK $\rightarrow$ companies & หจก. ที่ซื้อ UNIQUE (supplier\_id, company\_id) \\ \rowsep
-  supplier\_terms & credit\_days & INT CHECK $\geq$ 0 & จำนวนวันเครดิต 0 = เงินสด \\ \rowsep
-  supplier\_terms & payment\_term & VARCHAR(30) CHECK & เงินสด / เครดิต / โอนก่อนส่ง \\ \rowsep
-  branch\_targets & target\_id & SERIAL PK & รหัสแถว \\ \rowsep
-  branch\_targets & branch\_id & INT FK $\rightarrow$ branches & สาขา \\ \rowsep
-  branch\_targets & target\_month & DATE & วันที่ 1 ของเดือน UNIQUE (branch\_id, target\_month) \\ \rowsep
-  branch\_targets & target\_amount & NUMERIC(12,2) CHECK > 0 & เป้ายอดขายเป็นบาท \\ \rowsep
-  branch\_targets & set\_by & INT FK $\rightarrow$ users & head\_manager ที่ตั้งเป้า \\ \rowsep
-  branch\_targets & updated\_at & TIMESTAMPTZ & เวลาแก้ล่าสุด \\
+  users & id & SERIAL PK & รหัสผู้ใช้ \\ \rowsep
+  users & name & VARCHAR(150) & ชื่อพนักงาน \\ \rowsep
+  users & username & VARCHAR(50) UQ & ชื่อที่ใช้เข้าสู่ระบบ \\ \rowsep
+  users & password\_hash & TEXT & รหัสผ่านที่ hash แล้ว ไม่เก็บรหัสผ่านจริง \\ \rowsep
+  users & is\_active & BOOLEAN & ปิดบัญชีแทนการลบ \\ \rowsep
+  users & created\_at & TIMESTAMPTZ & เวลาสร้างบัญชี \\ \rowsep
+  roles & id & SERIAL PK & รหัสบทบาท \\ \rowsep
+  roles & name & VARCHAR(30) & ชื่อบทบาท (ER ระบุ staff / manager) \\ \rowsep
+  permissions & id & SERIAL PK & รหัสสิทธิ์ \\ \rowsep
+  permissions & code & VARCHAR(50) UQ & รหัสสิทธิ์ เช่น view\_cost, view\_vat, view\_credit, manage\_staff \\ \rowsep
+  permissions & description & TEXT & คำอธิบายสิทธิ์ \\ \rowsep
+  role\_permissions & role\_id & INT PK, FK $\rightarrow$ roles & บทบาท \\ \rowsep
+  role\_permissions & permission\_id & INT PK, FK $\rightarrow$ permissions & สิทธิ์ที่บทบาทนี้มี \\ \rowsep
+  user\_branches & user\_id & INT PK, FK $\rightarrow$ users & ผู้ใช้ \\ \rowsep
+  user\_branches & branch\_id & INT PK, FK $\rightarrow$ Branches & สาขา \\ \rowsep
+  user\_branches & role\_id & INT FK $\rightarrow$ roles & บทบาทของผู้ใช้ที่สาขานี้ \\ \rowsep
+  Branches & id & SERIAL PK & รหัสสาขา \\ \rowsep
+  Branches & name & VARCHAR(100) & ชื่อสาขา \\ \rowsep
+  Customers & id & SERIAL PK & รหัสลูกค้า \\ \rowsep
+  Customers & name & VARCHAR(150) & ชื่อลูกค้า \\ \rowsep
+  Customers & contact & VARCHAR(100) & เบอร์โทรหรือช่องทางติดต่อ \\ \rowsep
+  Customers & address & TEXT & ที่อยู่ \\
 \end{xltabular}
 }
 
-
-\subsubsection*{สินค้า การรับเข้า และคลัง}
+\subsubsection*{สินค้าและ stock}
 {\footnotesize
-\begin{xltabular}{\linewidth}{L{3.5cm} L{3.9cm} L{3.3cm} X}
+\begin{xltabular}{\linewidth}{L{5.0cm} L{4.1cm} L{3.0cm} X}
 \toprule
 \textbf{ตาราง} & \textbf{ชื่อฟิลด์} & \textbf{ชนิดข้อมูล} & \textbf{คำอธิบาย} \\
 \midrule
@@ -215,62 +238,94 @@
 \endhead
 \bottomrule
 \endlastfoot
-  items & sku\_code & VARCHAR(30) UQ & รหัส SKU (1 รุ่น + ความจุ + สี = 1 SKU) \\ \rowsep
-  items & item\_type & VARCHAR(10) CHECK & สินค้า / บริการ (บริการ เช่น ค่าติดฟิล์ม ไม่มี stock) \\ \rowsep
-  items & capacity & VARCHAR(20) & ความจุ เช่น 256GB \\ \rowsep
-  items & color & VARCHAR(30) & สี \\ \rowsep
-  items & avg\_cost & NUMERIC(12,2) & ทุนเฉลี่ยก่อน VAT ของสินค้าที่นับเป็นจำนวน คำนวณใหม่ทุกครั้งที่รับของที่ซื้อมา ไม่นับของแถม \\ \rowsep
-  goods\_receipts & company\_id & INT FK $\rightarrow$ companies & หจก. ผู้ซื้อตามเอกสาร \\ \rowsep
-  goods\_receipts & supplier\_invoice\_no & VARCHAR(30) NULL & เลขใบกำกับภาษีของ supplier \\ \rowsep
-  goods\_receipts & supplier\_invoice\_date & DATE NULL & วันที่ในใบกำกับของ supplier \\ \rowsep
-  goods\_receipts & due\_date & DATE & วันที่ใบกำกับ supplier (ถ้ายังไม่มีใช้วันที่ใบส่งของ) + credit\_days \\ \rowsep
-  goods\_receipts & payment\_status & VARCHAR(10) CHECK & ค้างจ่าย / จ่ายแล้ว \\ \rowsep
-  goods\_receipts & paid\_date, paid\_amount & DATE, NUMERIC(12,2) & วันที่และยอดที่จ่าย supplier (US-08) \\ \rowsep
-  goods\_receipts & checked\_by, received\_by & INT FK $\rightarrow$ users & ผู้ตรวจรับ และผู้ยืนยันนำเข้าคลัง \\ \rowsep
-  goods\_receipts & voided\_by, voided\_at, void\_reason & INT FK, TIMESTAMPTZ, TEXT & ผู้ยกเลิก (Owner) เวลา และเหตุผล \\ \rowsep
-  goods\_receipt\_lines & unit\_cost & NUMERIC(12,2) & ทุนต่อหน่วยก่อน VAT ของแถม = 0 \\ \rowsep
-  goods\_receipt\_lines & is\_free & BOOLEAN & บรรทัดนี้เป็นของแถมจาก supplier \\ \rowsep
-  imported\_items & serial\_no & VARCHAR(20) & IMEI ห้ามซ้ำเฉพาะแถวที่สถานะไม่ใช่ ``ขายในเครือ'' (partial unique index) \\ \rowsep
-  imported\_items & status & VARCHAR(20) CHECK & สถานะตามหัวข้อสถานะของเครื่อง รวม ``ขายในเครือ'' \\ \rowsep
-  imported\_items & location & VARCHAR(10) CHECK & คลัง / หน้าร้าน \\ \rowsep
-  imported\_items & unit\_cost & NUMERIC(12,2) & ทุนก่อน VAT คัดลอกจากบรรทัดใบรับ (snapshot) \\ \rowsep
-  imported\_items & is\_free & BOOLEAN & เครื่องนี้เป็นของแถม \\ \rowsep
-  imported\_items & receipt\_line\_id & INT FK $\rightarrow$ goods\_receipt\_lines NULL & ว่างสำหรับเครื่องที่รับซื้อจากลูกค้า \\ \rowsep
-  imported\_items & condition & VARCHAR(10) CHECK & ใหม่ / มือสอง \\ \rowsep
-  device\_buybacks & buyback\_id & SERIAL PK & รหัสใบรับซื้อ \\ \rowsep
-  device\_buybacks & buyback\_no & VARCHAR(20) UQ & เลขที่ใบรับซื้อ \\ \rowsep
-  device\_buybacks & branch\_id & INT FK $\rightarrow$ branches & สาขาที่รับซื้อ \\ \rowsep
-  device\_buybacks & customer\_id & INT FK $\rightarrow$ customers & ผู้ขายเครื่อง \\ \rowsep
-  device\_buybacks & seller\_id\_card\_no & CHAR(13) & เลขบัตรประชาชนของผู้ขาย \\ \rowsep
-  device\_buybacks & id\_card\_image & TEXT & ที่เก็บรูปบัตรประชาชน \\ \rowsep
-  device\_buybacks & item\_id & INT FK $\rightarrow$ items & รุ่นของเครื่อง \\ \rowsep
-  device\_buybacks & serial\_no & VARCHAR(20) & IMEI ที่สแกน \\ \rowsep
-  device\_buybacks & condition\_note & TEXT & สภาพเครื่อง \\ \rowsep
-  device\_buybacks & buy\_price & NUMERIC(12,2) CHECK > 0 & ราคารับซื้อ ใช้เป็นทุนของเครื่อง \\ \rowsep
-  device\_buybacks & status & VARCHAR(15) CHECK & รออนุมัติ / รับซื้อแล้ว / ยกเลิก \\ \rowsep
-  device\_buybacks & imported\_item\_id & INT FK $\rightarrow$ imported\_items NULL UQ & เครื่องที่เข้า stock เมื่อรับซื้อแล้ว \\ \rowsep
-  device\_buybacks & bought\_by, approved\_by & INT FK $\rightarrow$ users & ผู้รับซื้อ และ manager ที่อนุมัติ (ว่างได้ถ้าไม่เกินวงเงิน) \\ \rowsep
-  device\_buybacks & created\_at & TIMESTAMPTZ & เวลาสร้าง \\ \rowsep
-  stock\_balances & balance\_id & SERIAL PK & รหัสแถว \\ \rowsep
-  stock\_balances & branch\_id & INT FK $\rightarrow$ branches & สาขา \\ \rowsep
-  stock\_balances & item\_id & INT FK $\rightarrow$ items & SKU ที่นับเป็นจำนวน \\ \rowsep
-  stock\_balances & location & VARCHAR(10) CHECK & คลัง / หน้าร้าน \\ \rowsep
-  stock\_balances & is\_free & BOOLEAN & แยกของแถมกับของที่ซื้อ UNIQUE (branch\_id, item\_id, location, is\_free) \\ \rowsep
-  stock\_balances & qty & INT CHECK $\geq$ 0 & จำนวนคงเหลือ \\ \rowsep
-  stock\_withdrawals & item\_id & INT FK $\rightarrow$ items & SKU ที่เบิก \\ \rowsep
-  stock\_withdrawals & imported\_item\_id & INT FK NULL & มีค่าเมื่อเบิกเครื่องที่มี IMEI \\ \rowsep
-  stock\_withdrawals & qty, is\_free & INT CHECK > 0, BOOLEAN & จำนวนที่เบิก และเบิกของแถมหรือไม่ \\ \rowsep
-  stock\_transfers & transfer\_type & VARCHAR(20) CHECK & สาขาขอ / คลังกลางส่ง \\ \rowsep
-  stock\_transfer\_items & item\_id & INT FK $\rightarrow$ items & SKU ที่โอน \\ \rowsep
-  stock\_transfer\_items & imported\_item\_id & INT FK NULL & มีค่าเมื่อโอนเครื่องที่มี IMEI \\ \rowsep
-  stock\_transfer\_items & qty, is\_free & INT CHECK > 0, BOOLEAN & จำนวน และแท็กแถมที่ติดไปด้วย \\
+  Brands & ID & SERIAL PK & รหัสยี่ห้อ \\ \rowsep
+  Brands & name & VARCHAR(100) & ชื่อยี่ห้อ \\ \rowsep
+  ProductModels & ProductModelId & SERIAL PK & รหัสรุ่น \\ \rowsep
+  ProductModels & brand\_id & INT FK $\rightarrow$ Brands & ยี่ห้อ \\ \rowsep
+  ProductModels & name & VARCHAR(150) & ชื่อรุ่น \\ \rowsep
+  ProductModels & specs & JSONB & สเปกของรุ่น \\ \rowsep
+  ProductModels & default\_warranty\_months & INT & ระยะประกันตั้งต้นของรุ่น (เดือน) \\ \rowsep
+  Products & id & SERIAL PK & รหัสสินค้า \\ \rowsep
+  Products & tracking & VARCHAR(10) CHECK & serial / quantity วิธีนับ stock \\ \rowsep
+  Products & ProductModelId & INT FK $\rightarrow$ ProductModels & รุ่น \\ \rowsep
+  Products & name & VARCHAR(150) & ชื่อสินค้า \\ \rowsep
+  Products & located\_at & INT FK $\rightarrow$ Branches & สาขาที่สินค้าแถวนี้อยู่ \\ \rowsep
+  Products & sku & VARCHAR(50) & รหัส SKU \\ \rowsep
+  Products & attributes & JSONB & คุณสมบัติ เช่น สี ความจุ \\ \rowsep
+  Products & price & NUMERIC(12,2) & ราคาขาย \\ \rowsep
+  Products & cost & NUMERIC(12,2) & ต้นทุน เห็นได้เฉพาะผู้มีสิทธิ์ view\_cost \\ \rowsep
+  SerialProduct & Id & SERIAL PK & รหัสเครื่อง \\ \rowsep
+  SerialProduct & productId & INT FK $\rightarrow$ Products & สินค้า \\ \rowsep
+  SerialProduct & tracking & VARCHAR(10) CHECK & ต้องเป็น serial \\ \rowsep
+  SerialProduct & serialNo & VARCHAR(20) UQ & IMEI หรือ serial number \\ \rowsep
+  SerialProduct & status & VARCHAR(20) CHECK & available / pending\_transfer / sold / in\_claim / audit\_missing \\ \rowsep
+  QuantityProduct & productId & INT PK, FK $\rightarrow$ Products & สินค้า (1 แถวต่อสินค้า) \\ \rowsep
+  QuantityProduct & tracking & VARCHAR(10) CHECK & ต้องเป็น quantity \\ \rowsep
+  QuantityProduct & available & INT & จำนวนที่ขายได้ \\ \rowsep
+  QuantityProduct & in\_transit & INT & จำนวนที่กำลังโอน รออนุมัติ \\ \rowsep
+  warranties & Id & SERIAL PK & รหัสประกัน \\ \rowsep
+  warranties & serialProductId & INT FK $\rightarrow$ SerialProduct & เครื่องที่รับประกัน \\ \rowsep
+  warranties & actived\_at & TIMESTAMPTZ & เวลาเริ่มประกัน \\ \rowsep
+  warranties & actived\_by & INT FK $\rightarrow$ users & ผู้เปิดประกัน \\ \rowsep
+  warranties & warranty\_months & INT & ระยะประกัน (เดือน) \\ \rowsep
+  warranties & voided\_at & TIMESTAMPTZ NULL & เวลายกเลิกประกัน \\ \rowsep
+  warranties & void\_reason & TEXT NULL & เหตุผลที่ยกเลิก \\ \rowsep
+  ReceivedProductStatements & id & SERIAL PK & รหัสใบรับ \\ \rowsep
+  ReceivedProductStatements & located\_at & INT FK $\rightarrow$ Branches & สาขาที่รับสินค้า \\ \rowsep
+  ReceivedProductStatements & evidence & TEXT & หลักฐาน เช่น รูปใบส่งของ \\ \rowsep
+  ReceivedProductStatements & Received\_by & INT FK $\rightarrow$ users & ผู้รับสินค้า \\ \rowsep
+  ReceivedProductStatements & Received\_at & TIMESTAMPTZ & เวลารับสินค้า \\ \rowsep
+  ReceivedProducts & id & SERIAL PK & รหัสรายการ \\ \rowsep
+  ReceivedProducts & ReceivedProductStatement\_id & INT FK $\rightarrow$ ReceivedProductStatements & ใบรับ \\ \rowsep
+  ReceivedProducts & product\_id & INT FK $\rightarrow$ Products & สินค้าที่รับเข้า \\ \rowsep
+  ReceivedProducts & tracking & VARCHAR(10) CHECK & serial / quantity \\ \rowsep
+  ReceivedProducts & name & VARCHAR(150) & ชื่อสินค้าตามใบส่งของ \\ \rowsep
+  ReceivedProducts & qty & INT & จำนวน \\ \rowsep
+  ReceivedProducts & price & NUMERIC(12,2) & ต้นทุนที่ซื้อเข้าต่อหน่วย \\ \rowsep
+  StockMovements & Id & SERIAL PK & รหัสใบโอน \\ \rowsep
+  StockMovements & from & INT FK $\rightarrow$ Branches & สาขาต้นทาง \\ \rowsep
+  StockMovements & to & INT FK $\rightarrow$ Branches & สาขาปลายทาง \\ \rowsep
+  StockMovements & request\_transform\_by & INT FK $\rightarrow$ users & ผู้สร้างใบโอน \\ \rowsep
+  StockMovements & request\_transform\_at & TIMESTAMPTZ & เวลาสร้างใบโอน \\ \rowsep
+  StockMovements & status & VARCHAR(10) CHECK & pending / accepted / rejected สถานะล่าสุด ประวัติอยู่ใน StockMovementStatus \\ \rowsep
+  ItemMovements & id & SERIAL PK & รหัสรายการ \\ \rowsep
+  ItemMovements & stock\_movements\_id & INT FK $\rightarrow$ StockMovements & ใบโอน \\ \rowsep
+  ItemMovements & productId & INT FK $\rightarrow$ Products & สินค้าที่โอน \\ \rowsep
+  ItemMovements & tracking & VARCHAR(10) CHECK & serial / quantity \\ \rowsep
+  ItemMovements & serial\_product\_id & INT FK $\rightarrow$ SerialProduct NULL & เครื่องที่โอน (เฉพาะ serial) \\ \rowsep
+  ItemMovements & qty & INT NULL & จำนวนที่โอน (เฉพาะ quantity) \\ \rowsep
+  ItemMovements & received\_scanned\_by & INT FK $\rightarrow$ users NULL & ผู้สแกนรับที่ปลายทาง \\ \rowsep
+  ItemMovements & received\_scanned\_at & TIMESTAMPTZ NULL & เวลาสแกนรับ \\ \rowsep
+  ItemMovements & received\_result & VARCHAR(10) CHECK & ok / missing / extra ผลการสแกนรับ \\ \rowsep
+  StockMovementStatus & id & SERIAL PK & รหัสแถว \\ \rowsep
+  StockMovementStatus & stock\_movements\_id & INT FK $\rightarrow$ StockMovements & ใบโอน \\ \rowsep
+  StockMovementStatus & action & VARCHAR(10) CHECK & accept / reject \\ \rowsep
+  StockMovementStatus & note & TEXT & หมายเหตุ \\ \rowsep
+  StockMovementStatus & evidence & TEXT & หลักฐานตอนตีกลับ \\ \rowsep
+  StockMovementStatus & act\_by & INT FK $\rightarrow$ users & ผู้รับหรือผู้ตีกลับ \\ \rowsep
+  StockMovementStatus & act\_at & TIMESTAMPTZ & เวลาที่ทำ \\ \rowsep
+  audit\_log & id & SERIAL PK & รหัสรอบ \\ \rowsep
+  audit\_log & branch\_id & INT FK $\rightarrow$ Branches & สาขาที่ตรวจนับ \\ \rowsep
+  audit\_log & status & VARCHAR(10) CHECK & open / closed \\ \rowsep
+  audit\_log & audited\_by & INT FK $\rightarrow$ users & ผู้เปิดรอบตรวจนับ \\ \rowsep
+  audit\_log & audited\_at & TIMESTAMPTZ & เวลาเปิดรอบ \\ \rowsep
+  audit\_log & closed\_at & TIMESTAMPTZ NULL & เวลาปิดรอบ \\ \rowsep
+  AudittedProduct & id & SERIAL PK & รหัสรายการ \\ \rowsep
+  AudittedProduct & audit\_Id & INT FK $\rightarrow$ audit\_log & รอบตรวจนับ \\ \rowsep
+  AudittedProduct & product\_id & INT FK $\rightarrow$ Products & สินค้า \\ \rowsep
+  AudittedProduct & tracking & VARCHAR(10) CHECK & serial / quantity \\ \rowsep
+  AudittedProduct & serial\_product\_id & INT FK $\rightarrow$ SerialProduct NULL & เครื่องที่สแกน (เฉพาะ serial) \\ \rowsep
+  AudittedProduct & expected\_qty & INT & จำนวนตามระบบ \\ \rowsep
+  AudittedProduct & counted\_qty & INT & จำนวนที่นับได้ \\ \rowsep
+  AudittedProduct & result & VARCHAR(10) CHECK & found / missing / unexpected \\ \rowsep
+  AudittedProduct & scanned\_by & INT FK $\rightarrow$ users & ผู้สแกน \\ \rowsep
+  AudittedProduct & scanned\_at & TIMESTAMPTZ & เวลาสแกน \\
 \end{xltabular}
 }
 
-
-\subsubsection*{ลูกค้า การขาย และโปรโมชั่น}
+\subsubsection*{การขาย การชำระเงิน โปรโมชั่น และผ่อน}
 {\footnotesize
-\begin{xltabular}{\linewidth}{L{3.5cm} L{3.9cm} L{3.3cm} X}
+\begin{xltabular}{\linewidth}{L{5.0cm} L{4.1cm} L{3.0cm} X}
 \toprule
 \textbf{ตาราง} & \textbf{ชื่อฟิลด์} & \textbf{ชนิดข้อมูล} & \textbf{คำอธิบาย} \\
 \midrule
@@ -281,68 +336,77 @@
 \endhead
 \bottomrule
 \endlastfoot
-  customers & customer\_id & SERIAL PK & รหัสลูกค้า \\ \rowsep
-  customers & customer\_type & VARCHAR(15) CHECK & บุคคล / นิติบุคคล \\ \rowsep
-  customers & full\_name & VARCHAR(150) & ชื่อลูกค้าหรือชื่อนิติบุคคล \\ \rowsep
-  customers & phone & VARCHAR(15) UQ & เบอร์โทร ใช้ค้นหา 1 เบอร์ = ลูกค้า 1 คน \\ \rowsep
-  customers & tax\_id & CHAR(13) NULL & เลขผู้เสียภาษี (เฉพาะคนที่ขอใบกำกับเต็มรูป) \\ \rowsep
-  customers & is\_wholesale & BOOLEAN & เป็นลูกค้าขายส่ง (US-36) \\ \rowsep
-  customers & credit\_limit & NUMERIC(12,2) NULL & วงเงินเครดิตของลูกค้าขายส่ง \\ \rowsep
-  customers & credit\_days & INT NULL CHECK $\geq$ 0 & จำนวนวันเครดิต 0 = เงินสดเท่านั้น \\ \rowsep
-  customers & created\_at & TIMESTAMPTZ & เวลาสร้าง \\ \rowsep
-  customer\_addresses & address\_id & SERIAL PK & รหัสที่อยู่ \\ \rowsep
-  customer\_addresses & customer\_id & INT FK $\rightarrow$ customers & เจ้าของที่อยู่ \\ \rowsep
-  customer\_addresses & address\_text & TEXT & ที่อยู่เต็ม \\ \rowsep
-  customer\_addresses & branch\_label & VARCHAR(50) NULL & สำนักงานใหญ่ / สาขาที่ \ldots\ (สำหรับนิติบุคคล) \\ \rowsep
-  customer\_addresses & is\_default & BOOLEAN & ที่อยู่หลัก \\ \rowsep
-  sales & customer\_id & INT FK $\rightarrow$ customers NULL & ว่างได้สำหรับลูกค้าขาจร \\ \rowsep
-  sales & status & VARCHAR(15) CHECK & ร่าง / รออนุมัติ / ปิดแล้ว / ยกเลิก \\ \rowsep
-  sales & payment\_term & VARCHAR(10) CHECK & เงินสด / เครดิต (เครดิตได้เฉพาะลูกค้าขายส่ง) \\ \rowsep
-  sales & due\_date & DATE NULL & วันครบกำหนดของบิลเครดิต = วันที่ขาย + credit\_days \\ \rowsep
-  sales & payment\_status & VARCHAR(10) CHECK & รับครบ / ค้างรับ \\ \rowsep
-  sales & voided\_by, voided\_at, void\_reason & INT FK, TIMESTAMPTZ, TEXT & ผู้ยกเลิก (manager) เวลา และเหตุผล \\ \rowsep
-  sold\_items & line\_type & VARCHAR(10) CHECK & ขาย / ของแถม / บริการ \\ \rowsep
-  sold\_items & unit\_price & NUMERIC(12,2) & ราคาขายรวม VAT ณ วันขาย (snapshot) ของแถม = 0 \\ \rowsep
-  sold\_items & discount & NUMERIC(12,2) & ส่วนลดของบรรทัด \\ \rowsep
-  sold\_items & unit\_cost & NUMERIC(12,2) & ทุนก่อน VAT ณ วันขาย (snapshot) ใช้คิดกำไรขั้นต่ำและรายงาน \\ \rowsep
-  sold\_items & is\_free & BOOLEAN & ตัดจาก stock ที่ติดแท็กแถม \\ \rowsep
-  sold\_items & promotion\_id & INT FK $\rightarrow$ promotions NULL & โปรที่ใช้กับบรรทัดนี้ \\ \rowsep
-  sale\_approvals & approval\_id & SERIAL PK & รหัสคำขอ \\ \rowsep
-  sale\_approvals & sale\_id & INT FK $\rightarrow$ sales & บิลที่ขออนุมัติ \\ \rowsep
-  sale\_approvals & approval\_type & VARCHAR(30) CHECK & ส่วนลดเกินวงเงิน / กำไรต่ำกว่าขั้นต่ำ / เกินวงเงินเครดิต \\ \rowsep
-  sale\_approvals & requested\_by, approved\_by & INT FK $\rightarrow$ users & ผู้ขอ และผู้อนุมัติ (manager หรือ head\_manager) \\ \rowsep
-  sale\_approvals & profit\_percent & NUMERIC(5,2) & กำไร \% ของบิลตอนขอ (snapshot) \\ \rowsep
-  sale\_approvals & status & VARCHAR(10) CHECK & รอ / อนุมัติ / ปฏิเสธ \\ \rowsep
-  sale\_approvals & reason, decided\_at & TEXT, TIMESTAMPTZ & เหตุผล และเวลาตัดสิน \\ \rowsep
-  promotions & name & VARCHAR(100) & ชื่อโปร \\ \rowsep
-  promotions & company\_id & INT FK $\rightarrow$ companies & หจก. ที่เป็นเจ้าของโปร \\ \rowsep
-  promotions & source & VARCHAR(15) CHECK & ร้าน / พาร์ทเนอร์ \\ \rowsep
-  promotions & partner\_id & INT FK $\rightarrow$ partners NULL & ต้องมีค่าเมื่อ source = พาร์ทเนอร์ \\ \rowsep
-  promotions & promo\_type & VARCHAR(20) CHECK & เครื่องพร้อมซิม / ราคาพิเศษ / ของแถม / ไฟแนนซ์ \\ \rowsep
-  promotions & item\_id, free\_item\_id & INT FK $\rightarrow$ items NULL & SKU ที่ร่วมโปร และ SKU ของแถม \\ \rowsep
-  promotions & promo\_price & NUMERIC(12,2) NULL & ราคาโปร \\ \rowsep
-  promotions & start\_date, end\_date & DATE & ช่วงเวลาโปร CHECK end\_date $\geq$ start\_date \\ \rowsep
-  promotions & all\_branches & BOOLEAN & true = ใช้ได้ทุกสาขา ไม่ต้องมีแถวใน promotion\_branches \\ \rowsep
-  promotion\_branches & promotion\_id & INT PK, FK $\rightarrow$ promotions & โปร \\ \rowsep
-  promotion\_branches & branch\_id & INT PK, FK $\rightarrow$ branches & สาขาที่ใช้ได้ \\ \rowsep
-  partners & partner\_id & SERIAL PK & รหัสคู่ค้า \\ \rowsep
-  partners & name & VARCHAR(100) & ชื่อคู่ค้า UNIQUE (name, partner\_type) \\ \rowsep
-  partners & partner\_type & VARCHAR(20) CHECK & ธนาคาร / ไฟแนนซ์ / ค่าย / พาร์ทเนอร์การค้า \\ \rowsep
-  partners & contact\_phone & VARCHAR(15) NULL & เบอร์ติดต่อ \\ \rowsep
-  partners & is\_active & BOOLEAN & ปิดใช้งานได้ แต่ลบไม่ได้ถ้าเคยใช้แล้ว \\ \rowsep
-  sim\_sales & sim\_sale\_id & SERIAL PK & รหัสแถว \\ \rowsep
-  sim\_sales & sold\_item\_id & INT FK $\rightarrow$ sold\_items UQ & บรรทัดขายซิม (1:1) \\ \rowsep
-  sim\_sales & partner\_id & INT FK $\rightarrow$ partners & ค่าย \\ \rowsep
-  sim\_sales & phone\_number & VARCHAR(15) & เบอร์ซิมที่ขาย \\ \rowsep
-  sim\_sales & package\_name & VARCHAR(100) & ชื่อแพ็กเกจ \\ \rowsep
-  sim\_sales & package\_months & INT CHECK $\geq$ 1 & จำนวนเดือนที่จ่ายล่วงหน้า \\
+  SoldSatements & id & SERIAL PK & รหัสบิล \\ \rowsep
+  SoldSatements & located\_at & INT FK $\rightarrow$ Branches & สาขาที่ขาย \\ \rowsep
+  SoldSatements & customer\_id & INT FK $\rightarrow$ Customers NULL & ลูกค้า ว่างได้สำหรับลูกค้าขาจร \\ \rowsep
+  SoldSatements & detail & TEXT & รายละเอียดหรือหมายเหตุของบิล \\ \rowsep
+  SoldSatements & total & NUMERIC(12,2) & ยอดรวมของบิล \\ \rowsep
+  SoldSatements & vat\_rate & NUMERIC(5,2) & อัตรา VAT ณ วันขาย (snapshot) \\ \rowsep
+  SoldSatements & vat\_amount & NUMERIC(12,2) & ยอด VAT \\ \rowsep
+  SoldSatements & sold\_by & INT FK $\rightarrow$ users & ผู้ขาย \\ \rowsep
+  SoldSatements & sold\_at & TIMESTAMPTZ & เวลาขาย \\ \rowsep
+  SoldProducts & id & SERIAL PK & รหัสบรรทัด \\ \rowsep
+  SoldProducts & SoldSatementId & INT FK $\rightarrow$ SoldSatements & บิล \\ \rowsep
+  SoldProducts & productId & INT FK $\rightarrow$ Products & สินค้า \\ \rowsep
+  SoldProducts & tracking & VARCHAR(10) CHECK & serial / quantity \\ \rowsep
+  SoldProducts & serial\_product\_id & INT FK $\rightarrow$ SerialProduct NULL & เครื่องที่ขาย (เฉพาะ serial) \\ \rowsep
+  SoldProducts & qty & INT & จำนวน \\ \rowsep
+  SoldProducts & sell\_price & NUMERIC(12,2) & ราคาขายต่อหน่วย ณ วันขาย (snapshot) \\ \rowsep
+  SoldProducts & cost & NUMERIC(12,2) & ต้นทุน ณ ตอนขาย (snapshot) \\ \rowsep
+  PaymentStatements & id & SERIAL PK & รหัสการชำระ \\ \rowsep
+  PaymentStatements & SoldProductId & INT FK $\rightarrow$ SoldSatements & บิลที่ชำระ (ชื่อฟิลด์ใน ER เป็น SoldProductId แต่ชี้ไป SoldSatements.id) \\ \rowsep
+  PaymentStatements & kind & VARCHAR(15) CHECK & cash / transfer / card / installment \\ \rowsep
+  PaymentStatements & amount & NUMERIC(12,2) & ยอดเงิน \\ \rowsep
+  PaymentStatements & paid\_at & TIMESTAMPTZ & เวลาชำระ \\ \rowsep
+  PaymentStatements & received\_by & INT FK $\rightarrow$ users & ผู้รับเงิน \\ \rowsep
+  ContractPartners & id & SERIAL PK & รหัสคู่สัญญา \\ \rowsep
+  ContractPartners & name & VARCHAR(150) & ชื่อคู่สัญญา \\ \rowsep
+  ContractPartners & credit\_cycle & INT & รอบการโอนเงินให้ร้าน (วัน) \\ \rowsep
+  InstallmentContracts & id & SERIAL PK & รหัสสัญญา \\ \rowsep
+  InstallmentContracts & SoldProductId & INT FK $\rightarrow$ SoldProducts UQ & บรรทัดขายที่ผ่อน (1 บรรทัดมีได้ 1 สัญญา) \\ \rowsep
+  InstallmentContracts & customer\_id & INT FK $\rightarrow$ Customers & ผู้ทำสัญญา \\ \rowsep
+  InstallmentContracts & ContractPartnerId & INT FK $\rightarrow$ ContractPartners NULL & คู่สัญญา ว่างได้ \\ \rowsep
+  InstallmentContracts & witness\_contact & VARCHAR(100) & ช่องทางติดต่อพยาน \\ \rowsep
+  InstallmentContracts & witness\_address & TEXT & ที่อยู่พยาน \\ \rowsep
+  InstallmentContracts & owner\_contract & INT FK $\rightarrow$ users & พนักงานที่รับผิดชอบสัญญา \\ \rowsep
+  InstallmentContracts & price & NUMERIC(12,2) & ยอดที่ผ่อน \\ \rowsep
+  InstallmentContracts & interest & NUMERIC(12,2) & ดอกเบี้ย \\ \rowsep
+  InstallmentContracts & start\_at & TIMESTAMPTZ & วันเริ่มสัญญา \\ \rowsep
+  InstallmentContracts & payment\_amount\_per\_pay & NUMERIC(12,2) & ยอดจ่ายต่องวด \\ \rowsep
+  InstallmentContracts & payment\_cycle & INT & รอบการจ่าย (วัน) \\ \rowsep
+  InstallmentContracts & end\_at & TIMESTAMPTZ & วันสิ้นสุดสัญญา \\ \rowsep
+  InstallmentContracts & status & VARCHAR(10) CHECK & active / closed / default \\ \rowsep
+  InstallmentPayments & id & SERIAL PK & รหัสการจ่าย \\ \rowsep
+  InstallmentPayments & InstallmentContractId & INT FK $\rightarrow$ InstallmentContracts & สัญญา \\ \rowsep
+  InstallmentPayments & amount & NUMERIC(12,2) & ยอดเงิน \\ \rowsep
+  InstallmentPayments & paid\_at & TIMESTAMPTZ & เวลาจ่าย \\ \rowsep
+  InstallmentPayments & received\_by & INT FK $\rightarrow$ users & ผู้รับเงิน \\ \rowsep
+  PromotionHierarchy & id & SERIAL PK & รหัสกลุ่ม \\ \rowsep
+  PromotionHierarchy & name & VARCHAR(100) & ชื่อกลุ่ม \\ \rowsep
+  PromotionHierarchy & pirority & INT & ลำดับความสำคัญ \\ \rowsep
+  Promotions & Id & SERIAL PK & รหัสโปร \\ \rowsep
+  Promotions & name & VARCHAR(150) & ชื่อโปร \\ \rowsep
+  Promotions & promotion\_hierarchy\_id & INT FK $\rightarrow$ PromotionHierarchy & กลุ่มโปร \\ \rowsep
+  Promotions & discount\_type & VARCHAR(10) CHECK & percent / amount \\ \rowsep
+  Promotions & discount\_value & NUMERIC(12,2) & ค่าส่วนลด \\ \rowsep
+  Promotions & min\_spend & NUMERIC(12,2) & ยอดซื้อขั้นต่ำ \\ \rowsep
+  Promotions & max\_discount & NUMERIC(12,2) & ส่วนลดสูงสุด \\ \rowsep
+  Promotions & start\_at & TIMESTAMPTZ & วันเริ่ม \\ \rowsep
+  Promotions & end\_at & TIMESTAMPTZ & วันสิ้นสุด \\ \rowsep
+  participating\_products & id & SERIAL PK & รหัสแถว \\ \rowsep
+  participating\_products & ProductModelId & INT FK $\rightarrow$ ProductModels & รุ่น \\ \rowsep
+  participating\_products & promotion\_id & INT FK $\rightarrow$ Promotions & โปร \\ \rowsep
+  UsedPromotion & id & SERIAL PK & รหัสแถว \\ \rowsep
+  UsedPromotion & SoldSatementId & INT FK $\rightarrow$ SoldSatements & บิล (โปรระดับบิล) \\ \rowsep
+  UsedPromotion & SoldProductId & INT FK $\rightarrow$ SoldProducts NULL & บรรทัดขาย (โปรระดับสินค้า) \\ \rowsep
+  UsedPromotion & promotion\_id & INT FK $\rightarrow$ Promotions & โปรที่ใช้ \\ \rowsep
+  UsedPromotion & discount\_amount & NUMERIC(12,2) & ส่วนลดที่ได้ \\
 \end{xltabular}
 }
 
-
-\subsubsection*{การชำระเงิน ภาษี claim และรายรับจากคู่ค้า}
+\subsubsection*{claim ตรวจนับ ปิดยอด และจำนำ}
 {\footnotesize
-\begin{xltabular}{\linewidth}{L{3.5cm} L{3.9cm} L{3.3cm} X}
+\begin{xltabular}{\linewidth}{L{5.0cm} L{4.1cm} L{3.0cm} X}
 \toprule
 \textbf{ตาราง} & \textbf{ชื่อฟิลด์} & \textbf{ชนิดข้อมูล} & \textbf{คำอธิบาย} \\
 \midrule
@@ -353,76 +417,105 @@
 \endhead
 \bottomrule
 \endlastfoot
-  sale\_payments & partner\_id & INT FK $\rightarrow$ partners NULL & ธนาคารของการผ่อนบัตร หรือบริษัทไฟแนนซ์ \\ \rowsep
-  sale\_payments & down\_payment & NUMERIC(12,2) NULL & เงินดาวน์ที่ลูกค้าจ่ายที่ร้าน \\ \rowsep
-  sale\_payments & contract\_no & VARCHAR(50) NULL & เลขที่สัญญาไฟแนนซ์ \\ \rowsep
-  sale\_payments & received\_status & VARCHAR(20) CHECK & รับแล้ว / รอรับจากไฟแนนซ์ \\ \rowsep
-  sale\_payments & received\_date & DATE NULL & วันที่ไฟแนนซ์โอนเงินเข้าร้าน \\ \rowsep
-  daily\_closing\_lines & closing\_line\_id & SERIAL PK & รหัสแถว \\ \rowsep
-  daily\_closing\_lines & closing\_id & INT FK $\rightarrow$ daily\_closings & การปิดยอด \\ \rowsep
-  daily\_closing\_lines & channel\_id & INT FK $\rightarrow$ payment\_channels & ช่องทาง UNIQUE (closing\_id, channel\_id) \\ \rowsep
-  daily\_closing\_lines & expected\_amount & NUMERIC(12,2) & ยอดที่ควรมีตามบิล \\ \rowsep
-  daily\_closing\_lines & counted\_amount & NUMERIC(12,2) & ยอดที่นับหรือตรวจได้ \\ \rowsep
-  daily\_closing\_lines & difference & NUMERIC(12,2) & counted $-$ expected (เก็บไว้เพื่อรายงาน) \\ \rowsep
-  tax\_invoices & company\_id & INT FK $\rightarrow$ companies & หจก. ผู้ออก ณ วันออก (snapshot) \\ \rowsep
-  tax\_invoices & invoice\_no & VARCHAR(20) & UNIQUE (company\_id, branch\_id, invoice\_no) \\ \rowsep
-  tax\_invoices & customer\_id, address\_id & INT FK & อ้างลูกค้าและที่อยู่ ไม่ต้องพิมพ์ใหม่ \\ \rowsep
-  tax\_invoices & status, void\_reason & VARCHAR(10) CHECK, TEXT & ใช้งาน / ยกเลิก และเหตุผล มี partial unique (sale\_id) WHERE status = `ใช้งาน' บิล 1 ใบจึงมีใบที่ใช้งานได้ใบเดียว \\ \rowsep
-  claims & customer\_id, address\_id & INT FK NULL & เจ้าของเครื่องและที่อยู่ติดต่อกลับ \\ \rowsep
-  partner\_incentives & incentive\_id & SERIAL PK & รหัสรายการ \\ \rowsep
-  partner\_incentives & partner\_id & INT FK $\rightarrow$ partners & คู่ค้าที่จ่าย \\ \rowsep
-  partner\_incentives & company\_id & INT FK $\rightarrow$ companies & หจก. ที่ได้รับ \\ \rowsep
-  partner\_incentives & incentive\_type & VARCHAR(30) CHECK & เงินคืนจากค่าย / ค่าคอมไฟแนนซ์ \\ \rowsep
-  partner\_incentives & period\_month & DATE & เดือนที่เงินนี้เป็นของ (วันที่ 1) \\ \rowsep
-  partner\_incentives & amount & NUMERIC(12,2) CHECK > 0 & ยอดเงิน \\ \rowsep
-  partner\_incentives & received\_date & DATE & วันที่ได้รับ \\ \rowsep
-  partner\_incentives & note & TEXT NULL & หมายเหตุ \\ \rowsep
-  partner\_incentives & recorded\_by & INT FK $\rightarrow$ users & ผู้บันทึก (Owner) \\
+  ClaimPartners & id & SERIAL PK & รหัส partner \\ \rowsep
+  ClaimPartners & name & VARCHAR(150) & ชื่อศูนย์หรือ supplier \\ \rowsep
+  ClaimPartners & contact & VARCHAR(100) & ช่องทางติดต่อ \\ \rowsep
+  ClaimedProductstatements & id & SERIAL PK & รหัสรายการเคลม \\ \rowsep
+  ClaimedProductstatements & claim\_type & VARCHAR(10) CHECK & exchange / repair \\ \rowsep
+  ClaimedProductstatements & customer\_id & INT FK $\rightarrow$ Customers & ลูกค้า \\ \rowsep
+  ClaimedProductstatements & SoldProductId & INT FK $\rightarrow$ SoldProducts & บรรทัดขายที่ถูกเคลม \\ \rowsep
+  ClaimedProductstatements & serial\_product\_id & INT FK $\rightarrow$ SerialProduct & เครื่องที่ลูกค้าเอามาเคลม \\ \rowsep
+  ClaimedProductstatements & warranty\_id & INT FK $\rightarrow$ warranties NULL & ประกันที่ใช้เคลม \\ \rowsep
+  ClaimedProductstatements & replacement\_product\_id & INT FK $\rightarrow$ SerialProduct NULL & เครื่องใหม่ที่ให้ลูกค้า (exchange) \\ \rowsep
+  ClaimedProductstatements & claimPartner\_id & INT FK $\rightarrow$ ClaimPartners NULL & partner ที่รับเคลม \\ \rowsep
+  ClaimedProductstatements & ref & VARCHAR(50) & เลขอ้างอิงของ partner \\ \rowsep
+  ClaimedProductstatements & note & TEXT & หมายเหตุ \\ \rowsep
+  ClaimedProductstatements & status & VARCHAR(25) CHECK & received\_from\_customer / sent\_to\_partner / returned / closed \\ \rowsep
+  ClaimedProductstatements & obtained\_by & INT FK $\rightarrow$ users & ผู้รับเครื่องจากลูกค้า \\ \rowsep
+  ClaimedProductstatements & claimed\_at & TIMESTAMPTZ & เวลารับเรื่อง \\ \rowsep
+  ClaimedProductstatements & sent\_at & TIMESTAMPTZ NULL & เวลาส่ง partner \\ \rowsep
+  ClaimedProductstatements & returned\_at & TIMESTAMPTZ NULL & เวลาได้เครื่องคืน \\ \rowsep
+  ClaimedProductstatements & returned\_received\_by & INT FK $\rightarrow$ users NULL & ผู้รับเครื่องคืนจาก partner \\ \rowsep
+  ClaimedProductstatements & location\_at & INT FK $\rightarrow$ Branches & สาขาที่รับเรื่อง \\ \rowsep
+  balance & id & SERIAL PK & รหัสรายการ \\ \rowsep
+  balance & located\_at & INT FK $\rightarrow$ Branches & สาขา \\ \rowsep
+  balance & ref\_type & VARCHAR(15) CHECK & sale / installment / pawn / pawn\_payment / claim / other \\ \rowsep
+  balance & ref\_id & INT & รหัสของรายการต้นทางตาม ref\_type (ไม่มี FK) \\ \rowsep
+  balance & evidence & TEXT & หลักฐาน \\ \rowsep
+  balance & amount & NUMERIC(12,2) & ยอดเงิน \ph{รับเป็นบวก จ่ายเป็นลบ} \\ \rowsep
+  balance & summary\_id & INT FK $\rightarrow$ Summary NULL & การปิดยอดที่รวมรายการนี้ ว่าง = ยังไม่ปิดยอด \\ \rowsep
+  balance & logged\_at & TIMESTAMPTZ & เวลาบันทึก \\ \rowsep
+  balance & logged\_by & INT FK $\rightarrow$ users & ผู้บันทึก \\ \rowsep
+  Summary & id & SERIAL PK & รหัสการปิดยอด \\ \rowsep
+  Summary & branch\_id & INT FK $\rightarrow$ Branches & สาขา \\ \rowsep
+  Summary & period\_start & TIMESTAMPTZ & เริ่มช่วงที่ปิดยอด \\ \rowsep
+  Summary & period\_end & TIMESTAMPTZ & สิ้นสุดช่วงที่ปิดยอด \\ \rowsep
+  Summary & expected\_amount & NUMERIC(12,2) & ยอดที่ควรมีตาม balance \\ \rowsep
+  Summary & got\_amount & NUMERIC(12,2) & ยอดที่นับได้ \\ \rowsep
+  Summary & diff & NUMERIC(12,2) & ผลต่าง \\ \rowsep
+  Summary & summary\_at & TIMESTAMPTZ & เวลาปิดยอด \\ \rowsep
+  Summary & summary\_by & INT FK $\rightarrow$ users & ผู้ปิดยอด \\ \rowsep
+  PawnedItems & Id & SERIAL PK & รหัสของจำนำ \\ \rowsep
+  PawnedItems & serialNo & VARCHAR(20) & IMEI หรือ serial \\ \rowsep
+  PawnedItems & status & VARCHAR(15) CHECK & pawned / redeemed / forfeited / moved\_to\_stock \\ \rowsep
+  PawnedItems & name & VARCHAR(150) & ชื่อสินค้า \\ \rowsep
+  PawnedItems & sku & VARCHAR(50) & รหัส SKU \\ \rowsep
+  PawnedItems & attributes & JSONB & คุณสมบัติ เช่น สี ความจุ \\ \rowsep
+  PawnedItems & price & NUMERIC(12,2) & ราคา \ph{มูลค่าประเมินของ หรือยอดเงินที่ให้} \\ \rowsep
+  PawnContracts & id & SERIAL PK & รหัสสัญญา \\ \rowsep
+  PawnContracts & PawneditemId & INT FK $\rightarrow$ PawnedItems UQ & ของจำนำ (1:1) \\ \rowsep
+  PawnContracts & customer\_id & INT FK $\rightarrow$ Customers & ผู้จำนำ \\ \rowsep
+  PawnContracts & witness\_contact & VARCHAR(100) & ช่องทางติดต่อพยาน \\ \rowsep
+  PawnContracts & witness\_address & TEXT & ที่อยู่พยาน \\ \rowsep
+  PawnContracts & owner\_contract & INT FK $\rightarrow$ users & พนักงานที่รับผิดชอบสัญญา \\ \rowsep
+  PawnContracts & obtained\_by & INT FK $\rightarrow$ users & ผู้รับจำนำ \\ \rowsep
+  PawnContracts & price & NUMERIC(12,2) & เงินต้นที่ให้ผู้จำนำ \\ \rowsep
+  PawnContracts & interest & NUMERIC(12,2) & ดอกเบี้ยตามที่ตกลง \\ \rowsep
+  PawnContracts & start\_at & TIMESTAMPTZ & วันเริ่มสัญญา \\ \rowsep
+  PawnContracts & payment\_amount\_per\_pay & NUMERIC(12,2) & ยอดจ่ายต่องวด \\ \rowsep
+  PawnContracts & payment\_cycle & INT & รอบการจ่าย (วัน) ผู้จำนำตั้งเองได้ \\ \rowsep
+  PawnContracts & end\_at & TIMESTAMPTZ & วันครบกำหนด \\ \rowsep
+  PawnContracts & status & VARCHAR(10) CHECK & active / redeemed / forfeited \\ \rowsep
+  PawnContracts & forfeit\_approved\_by & INT FK $\rightarrow$ users NULL & ผู้อนุมัติให้ของหลุดจำนำเข้า stock \\ \rowsep
+  PawnContracts & forfeit\_approved\_at & TIMESTAMPTZ NULL & เวลาอนุมัติ \\ \rowsep
+  PawnContracts & product\_id & INT FK $\rightarrow$ Products NULL & สินค้าที่สร้างหลังหลุดจำนำ \\ \rowsep
+  PawnContracts & location\_Pawned\_at & INT FK $\rightarrow$ Branches & สาขาที่รับจำนำ \\ \rowsep
+  PawnPayments & id & SERIAL PK & รหัสการจ่าย \\ \rowsep
+  PawnPayments & PawnContractId & INT FK $\rightarrow$ PawnContracts & สัญญา \\ \rowsep
+  PawnPayments & kind & VARCHAR(10) CHECK & interest / redeem \\ \rowsep
+  PawnPayments & amount & NUMERIC(12,2) & ยอดเงิน \\ \rowsep
+  PawnPayments & paid\_at & TIMESTAMPTZ & เวลาจ่าย \\ \rowsep
+  PawnPayments & received\_by & INT FK $\rightarrow$ users & ผู้รับเงิน \\
 \end{xltabular}
 }
 
-
-
-\paragraph{ฟิลด์ที่ใช้ต่อจากเดิม}
+\subsubsection*{ค่าของฟิลด์สถานะและประเภท}
+{\sloppy
 \begin{itemize}
-  \item \code{branches}: branch\_code (ไม่ซ้ำ), name, brand\_name (ชื่อร้านในเครือ), address, is\_active, created\_at
-  \item \code{users}: username (ไม่ซ้ำ), password\_hash, pin\_hash, title, first\_name, last\_name, is\_active, failed\_login\_count, locked\_until, last\_login\_at, joined\_at, updated\_at
-  \item \code{items}: name, brand, model, barcode, sale\_price, warranty\_months, serial\_type, vat\_rate\_id, is\_active, created\_at, updated\_at
-  \item \code{suppliers}: company\_name, tax\_id, phone, address, is\_active, created\_at, updated\_at
-  \item \code{goods\_receipts}: branch\_id, supplier\_id, status, delivery\_note\_no, delivery\_note\_date, delivery\_note\_image, tax\_invoice\_status, checked\_at, amount\_before\_vat, vat\_amount, difference\_reason, payment\_receipt\_no, billing\_note\_no, billing\_date, received\_at
-  \item \code{imported\_items}: warranty\_start\_at, warranty\_end\_at, received\_at
-  \item \code{sales}: sale\_no (ไม่ซ้ำ), branch\_id, sold\_by, created\_at, closed\_at
-  \item \code{sold\_items}: sale\_id, item\_id, imported\_item\_id, quantity
-  \item \code{sale\_payments}: sale\_id, channel\_id, amount, reference\_no, installment\_months, promptpay\_payload, received\_by, paid\_at
-  \item \code{tax\_invoices}: sale\_id, branch\_id, amount\_before\_vat, vat\_amount, issued\_by, issued\_at
-  \item \code{goods\_receipt\_lines}: receipt\_id, item\_id, expected\_quantity (จำนวนตามใบส่งของ), qty\_received
-  \item \code{stock\_withdrawals}: branch\_id, withdrawn\_by, withdrawn\_at
-  \item \code{stock\_transfers}: transfer\_no, from\_branch\_id, to\_branch\_id, status, requested\_by, requested\_at, sent\_by, sent\_at, received\_by, received\_at, note
-  \item \code{stock\_transfer\_items}: transfer\_id, requested\_quantity, is\_received
-  \item \code{claims}: claim\_no, branch\_id, imported\_item\_id, sale\_id, supplier\_id, damage\_detail, status, received\_at, sent\_at, tracking\_no, expected\_return\_at, replacement\_item\_id, closed\_at, created\_by
-  \item \code{vat\_rates}: name, rate, effective\_from
-  \item \code{permissions}: permission\_name; \code{role\_permissions}: role\_id, permission\_id
-  \item \code{payment\_channels}: code, name, is\_active
-  \item \code{daily\_closings}: branch\_id, business\_date, reason, closed\_by, closed\_at
-  \item \code{audit\_logs}: branch\_id, user\_id, action, entity, entity\_id, before\_value, after\_value, created\_at (เพิ่มได้อย่างเดียว แก้หรือลบไม่ได้)
+  \item \code{Products.tracking} และ \code{tracking} ของทุกตาราง: serial, quantity
+  \item \code{SerialProduct.status}: available (พร้อมขาย), pending\_transfer (ระหว่างโอน), sold (ขายแล้ว), in\_claim (รับ claim หรือส่ง supplier), audit\_missing (ตรวจนับแล้วไม่พบ)
+  \item \code{StockMovements.status}: pending, accepted, rejected; \code{StockMovementStatus.action}: accept, reject
+  \item \code{ItemMovements.received\_result}: ok, missing, extra
+  \item \code{PaymentStatements.kind}: cash, transfer, card, installment
+  \item \code{InstallmentContracts.status}: active, closed, default
+  \item \code{Promotions.discount\_type}: percent, amount
+  \item \code{ClaimedProductstatements.claim\_type}: exchange, repair; \code{status}: received\_from\_customer, sent\_to\_partner, returned, closed
+  \item \code{audit\_log.status}: open, closed; \code{AudittedProduct.result}: found, missing, unexpected
+  \item \code{balance.ref\_type}: sale, installment, pawn, pawn\_payment, claim, other
+  \item \code{PawnedItems.status}: pawned, redeemed, forfeited, moved\_to\_stock; \code{PawnContracts.status}: active, redeemed, forfeited
+  \item \code{PawnPayments.kind}: interest, redeem
 \end{itemize}
+}
 
-\paragraph{ค่าของฟิลด์สถานะและประเภท}
+\subsubsection*{ประเด็นใน ER ที่ทีมต้องตัดสินใจ}
+{\sloppy
 \begin{itemize}
-  \item \code{imported\_items.status}: พร้อมขาย, ขายแล้ว, รับ claim, ส่ง supplier, เปลี่ยนเครื่องแล้ว, ระหว่างโอน, ยกเลิกรับเข้า, ขายในเครือ, รับซื้อคืนแล้ว (หัวข้อ~\ref{sec:device-status})
-  \item \code{imported\_items.location}: คลัง, หน้าร้าน
-  \item \code{goods\_receipts.status}: รอตรวจรับ, ตรวจรับแล้ว, นำเข้าคลังแล้ว, ยกเลิก
-  \item \code{goods\_receipts.tax\_invoice\_status}: รอใบกำกับภาษี, บันทึกแล้ว
-  \item \code{goods\_receipts.payment\_status}: ค้างจ่าย, จ่ายแล้ว
-  \item \code{supplier\_terms.payment\_term}: เงินสด, เครดิต, โอนก่อนส่ง
-  \item \code{suppliers.supplier\_type}: ดีลเลอร์หรือตัวแทน, ศูนย์, ร้านขายส่ง, หจก.ในเครือ
-  \item \code{stock\_transfers.status}: ขอโอน, ส่งแล้ว, รับแล้ว
-  \item \code{sales.status}: ร่าง, รออนุมัติ, ปิดแล้ว, ยกเลิก
-  \item \code{sales.payment\_term}: เงินสด, เครดิต; \code{sales.payment\_status}: รับครบ, ค้างรับ
-  \item \code{imported\_items.condition}: ใหม่, มือสอง
-  \item \code{device\_buybacks.status}: รออนุมัติ, รับซื้อแล้ว, ยกเลิก
-  \item \code{sale\_approvals.status}: รอ, อนุมัติ, ปฏิเสธ
-  \item \code{tax\_invoices.status}: ใช้งาน, ยกเลิก
-  \item \code{claims.status}: รับเรื่อง, ส่ง supplier, ปิดแล้ว
+  \item \textbf{ชื่อไม่สม่ำเสมอ:} มีทั้ง snake\_case และ CamelCase รวมถึงคำที่สะกดผิด เช่น \code{SoldSatements}, \code{AudittedProduct}, \code{ClaimedProductstatements}, \code{pirority}, \code{actived\_at}, \code{request\_transform\_by} \ph{จะแก้ก่อนเริ่มเขียนโค้ดหรือไม่}
+  \item \textbf{\code{PaymentStatements.SoldProductId}:} ชี้ไป \code{SoldSatements.id} ตามหมายเหตุใน ER แต่ชื่อฟิลด์เหมือนชี้ไป \code{SoldProducts} \ph{เปลี่ยนชื่อเป็น SoldSatementId}
+  \item \textbf{สินค้าแยกแถวตามสาขา:} เมื่อโอนเครื่อง ต้องย้าย \code{SerialProduct.productId} ไปที่ \code{Products} ของสาขาปลายทาง และสร้างแถวสินค้าที่ปลายทางถ้ายังไม่มี \ph{ยืนยันวิธีนี้}
+  \item \textbf{สัญญาผ่อน:} \code{InstallmentContracts} มีพยาน ดอกเบี้ย และรอบจ่ายที่ร้านเก็บเอง ซึ่งเป็นผ่อนกับร้าน แต่ขอบเขตตอนนี้ระบุว่าร้านไม่มีผ่อนกับร้าน \ph{ตารางนี้ใช้กับระบบเช่า หรือผ่อนกับร้าน}
+  \item \textbf{สถานะเครื่อง:} \code{SerialProduct.status} ไม่มีค่าที่ตรงกับ ``ยกเลิกรับเข้า'' ``เปลี่ยนเครื่องแล้ว'' ``ขายในเครือ'' และ ``รับซื้อคืนแล้ว'' ในหัวข้อ~\ref{sec:device-status} และไม่แยก ``รับ claim'' กับ ``ส่ง supplier''
+  \item \textbf{บทบาท:} ER ระบุบทบาทเป็น staff / manager แต่หัวข้อ~\ref{sec:roles} มี 5 บทบาท ตาราง \code{roles} เก็บได้ทั้ง 5 บทบาท \ph{ยืนยันชื่อบทบาท}
+  \item \textbf{ข้อมูลที่ user story ใช้แต่ ER ยังไม่มี:} supplier และเครดิต supplier, หจก. และการซื้อขายระหว่าง หจก., ใบกำกับภาษี, ตำแหน่งคลังกับหน้าร้าน, ใบขออนุมัติส่วนลดและกำไรต่ำ, ของแถม, การขายซิม, เป้ายอดขาย, เงินคืนและค่าคอมจากคู่ค้า, การรับซื้อเครื่องมือสอง และวงเงินเครดิตของลูกค้าขายส่ง \ph{เพิ่มตาราง หรือตัด user story}
 \end{itemize}
-
+}
